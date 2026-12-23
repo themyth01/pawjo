@@ -1,0 +1,31 @@
+import { BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold, useFonts } from '@expo-google-fonts/baloo-bhaijaan-2';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { I18nManager, Platform } from 'react-native';
+import { font, useTheme } from '../lib/ui';
+
+SplashScreen.preventAutoHideAsync();
+if (Platform.OS === 'web') document.documentElement.dir = 'rtl';
+else if (!I18nManager.isRTL) I18nManager.forceRTL(true); // في Expo Go بدها إعادة تشغيل مرة وحدة
+
+export default function Layout() {
+  const t = useTheme();
+  const [loaded, error] = useFonts({ BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold });
+  useEffect(() => { if (loaded || error) SplashScreen.hideAsync(); }, [loaded, error]);
+  if (!loaded && !error) return null;
+  return (
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerTintColor: t.primary, headerTitleStyle: { fontFamily: font.heading }, contentStyle: { backgroundColor: t.bg }, headerShadowVisible: false }}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="pets/index" options={{ title: 'التبنّي' }} />
+        <Stack.Screen name="pets/[id]" options={{ title: '' }} />
+        <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنّي' }} />
+        <Stack.Screen name="auth" options={{ title: 'حسابك', presentation: 'modal' }} />
+        <Stack.Screen name="terms" options={{ title: 'الشروط والخصوصية' }} />
+      </Stack>
+    </>
+  );
+}

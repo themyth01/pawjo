@@ -1,0 +1,69 @@
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
+import { jordanPhone } from '../../lib/phone.mjs';
+import { supabase, useSession } from '../../lib/supabase';
+import { Button, Chips, CITIES, Input, Message, s, TYPES } from '../../lib/ui';
+
+export default function NewPet() {
+  const session = useSession();
+  const [f, setF] = useState({ name: '', type: TYPES[0], age: '', sex: 'ذكر', city: CITIES[0], description: '', phone: '' });
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: v }));
+
+  if (session === null) return <Redirect href="/auth?mode=login" />;
+
+  async function pick() {
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.6 });
+    if (!r.canceled) setPhoto(r.assets[0]);
+  }
+
+  async function submit() {
+    const phone = jordanPhone(f.phone);
+    if (!f.name.trim() || !f.age.trim()) return setError('الاسم والعمر مطلوبين.');
+    if (!phone) return setError('اكتب رقم أردني صحيح، مثل 07XXXXXXXX');
+    if (!photo) return setError('أضف صورة للحيوان.');
+    setBusy(true); setError('');
+    let path = '';
+    try {
+      const body = await (await fetch(photo.uri)).arrayBuffer();
+      const mime = photo.mimeType ?? 'image/jpeg';
+      path = `${session!.user.id}/${Date.now()}.${mime.split('/')[1]}`;
+      const up = await supabase.storage.from('pet-photos').upload(path, body, { contentType: mime });
+      if (up.error) throw up.error;
+      const { error } = await supabase.rpc('create_pet', {
+        p_name: f.name.trim(), p_type: f.type, p_age: f.age.trim(), p_sex: f.sex, p_city: f.city,
+        p_description: f.description.trim(), p_photo_path: path, p_phone: phone,
+      });
+      if (error) { await supabase.storage.from('pet-photos').remove([path]); throw error; }
+      router.back();
+    } catch {
+      setError('ما انحفظ الإعلان. تأكد من الإنترنت ومن حجم الصورة (أقل من 5MB).');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+        {photo && <Image source={photo.uri} style={{ width: '100%', aspectRatio: 1, borderRadius: 24 }} />}
+        <Button title={photo ? 'غيّر الصورة' : 'اختر صورة'} kind="secondary" onPress={pick} />
+        <Input label="الاسم" value={f.name} onChangeText={set('name')} maxLength={40} />
+        <Chips options={TYPES} value={f.type} onChange={set('type')} />
+        <Chips options={['ذكر', 'أنثى']} value={f.sex} onChange={set('sex')} />
+        <Input label="العمر" value={f.age} onChangeText={set('age')} maxLength={30} placeholder="مثلاً: 3 أشهر" />
+        <Chips options={CITIES} value={f.city} onChange={set('city')} />
+        <Input label="وصف" value={f.description} onChangeText={set('description')} maxLength={500} multiline />
+        <Input label="رقم الواتساب (ما بيظهر للزوار)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
+        <Message>الإعلان بينراجع قبل ما يظهر للناس. بيع الحيوانات ممنوع.</Message>
+        <Message error>{error}</Message>
+        <Button title="أرسل للمراجعة" busy={busy} onPress={submit} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
