@@ -29,7 +29,6 @@ export default function Layout() {
         <Stack.Screen name="search" options={{ title: 'البحث' }} />
         <Stack.Screen name="favorites" options={{ title: 'مفضلتي' }} />
         <Stack.Screen name="my-ads" options={{ title: 'إعلاناتي' }} />
-        <Stack.Screen name="messages" options={{ title: 'الرسائل' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'محادثة' }} />
         <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
         <Stack.Screen name="support" options={{ title: 'الإبلاغ والدعم' }} />

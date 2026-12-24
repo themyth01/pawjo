@@ -2,12 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useMessages } from '../../lib/messages';
 import { useSession } from '../../lib/supabase';
 import { font, Icon, useTheme } from '../../lib/ui';
 
 export default function TabsLayout() {
   const t = useTheme();
   const session = useSession();
+  const { unread } = useMessages();
   const { bottom } = useSafeAreaInsets();
   const icon = (name: Icon) => ({ color, size }: { color: any; size: number }) => <Ionicons name={name} color={color} size={size} />;
   return (
@@ -19,8 +21,9 @@ export default function TabsLayout() {
           <Ionicons name="add" size={28} color={t.onPrimary} />
         </View>) }}
         listeners={{ tabPress: (e) => { e.preventDefault(); router.push(session ? '/pets/new' : '/auth?mode=login'); } }} />
-      <Tabs.Screen name="places" options={{ title: 'المحلات', headerTitle: 'المحلات والعيادات', tabBarIcon: icon('storefront') }} />
+      <Tabs.Screen name="messages" options={{ title: 'الرسائل', tabBarIcon: icon('chatbubbles'), tabBarBadge: unread || undefined }} />
       <Tabs.Screen name="account" options={{ title: 'حسابي', tabBarIcon: icon('person') }} />
+      <Tabs.Screen name="places" options={{ href: null, title: 'المحلات والعيادات' }} />
     </Tabs>
   );
 }

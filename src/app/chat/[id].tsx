@@ -30,7 +30,7 @@ export default function Chat() {
     setBusy(true); setError('');
     const { data, error } = await supabase.from('messages').insert({ pet_id: id, recipient: other, body }).select().single();
     setBusy(false);
-    if (error) return setError('ما انبعتت الرسالة. تأكد من الإنترنت وإنه الإعلان لسا موجود.');
+    if (error) return setError(error.message.includes('rate_limit') ? 'بتبعت بسرعة كتير، استنى دقيقة.' : 'ما انبعتت الرسالة. تأكد من الإنترنت وإنه الإعلان لسا موجود.');
     add(data as Msg);
     setText('');
   }

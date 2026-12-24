@@ -30,6 +30,7 @@ export default function Auth() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'اكتب بريد إلكتروني صحيح.';
     if (mode === 'forgot') return '';
     if (password.length < 8) return 'كلمة المرور 8 خانات على الأقل.';
+    if (mode !== 'login' && !(/\d/.test(password) && /[^\d\s]/.test(password))) return 'خلّي كلمة المرور فيها أحرف وأرقام.';
     if (mode === 'signup') {
       if (!name.trim()) return 'اكتب اسمك.';
       if (password !== confirm) return 'كلمتا المرور مش متطابقتين.';

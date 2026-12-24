@@ -3,34 +3,33 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Drawer } from '../../lib/drawer';
 import { Banner } from '../../lib/banner';
 import { PetCard } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
 import { useMessages } from '../../lib/messages';
 import { useSession } from '../../lib/supabase';
-import { Chips, CITIES, font, Icon, Input, Message, s, useTheme } from '../../lib/ui';
+import { font, Icon, Input, Message, s, useTheme } from '../../lib/ui';
 
 export default function Home() {
   const t = useTheme();
   const { pets, error, load } = usePets();
   const { favs, toggle } = useFavorites();
   const [q, setQ] = useState('');
-  const [city, setCity] = useState('');
-  const [showCities, setShowCities] = useState(false);
+  const [menu, setMenu] = useState(false);
   const session = useSession();
   const { unread } = useMessages();
-  const shown = pets?.filter((p) => !city || p.city === city).slice(0, 4);
-  const openPets = () => router.navigate({ pathname: '/pets', params: { city } });
+  const shown = pets?.slice(0, 4);
+  const openPets = () => router.navigate('/pets');
   const search = () => router.push({ pathname: '/search', params: { q } });
-  const actions: { label: string; icon: Icon; url: '/favorites' | '/notifications' | '/messages'; badge?: number }[] = [
+  const actions: { label: string; icon: Icon; url: '/favorites' | '/notifications' | '/my-ads'; badge?: number }[] = [
     { label: 'مفضلتي', icon: 'heart-outline', url: '/favorites' },
     { label: 'الإشعارات', icon: 'notifications-outline', url: '/notifications', badge: unread },
-    { label: 'الرسائل', icon: 'chatbubbles-outline', url: '/messages', badge: unread },
+    { label: 'إعلاناتي', icon: 'megaphone-outline', url: '/my-ads' },
   ];
 
-  const tiles: { title: string; icon: Icon; go?: () => void }[] = [
+  const tiles: { title: string; icon: Icon; go: () => void }[] = [
     { title: 'التبني', icon: 'paw', go: openPets },
-    { title: 'السوق', icon: 'cart' },
     { title: 'المحلات', icon: 'storefront', go: () => router.navigate({ pathname: '/places', params: { kind: 'shop' } }) },
     { title: 'العيادات', icon: 'medkit', go: () => router.navigate({ pathname: '/places', params: { kind: 'clinic' } }) },
   ];
@@ -39,9 +38,8 @@ export default function Home() {
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Pressable accessibilityRole="button" onPress={() => setShowCities(!showCities)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-            <Ionicons name="location" size={20} color={t.primary} />
-            <Text style={{ fontFamily: font.heading, fontSize: 17, color: t.text }}>{city || 'كل الأردن'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="القائمة" onPress={() => setMenu(true)} hitSlop={8}>
+            <Ionicons name="menu" size={32} color={t.primary} />
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 16 }}>
             {actions.map((x) => (
@@ -52,17 +50,15 @@ export default function Home() {
             ))}
           </View>
         </View>
-        {showCities && <Chips options={CITIES} value={city} onChange={(c) => { setCity(c); setShowCities(false); }} all="كل الأردن" />}
         <Input icon="search" label="ابحث عن أي إشي..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={search} />
         <Banner loggedIn={!!session} />
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {tiles.map((x) => (
-            <Pressable key={x.title} accessibilityRole="button" accessibilityState={{ disabled: !x.go }} disabled={!x.go} onPress={x.go}
-              style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 18, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, opacity: x.go ? 1 : 0.45 }}>
+            <Pressable key={x.title} accessibilityRole="button" onPress={x.go}
+              style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 18, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
               <Ionicons name={x.icon} size={26} color={t.primary} />
               <Text style={{ color: t.text, fontFamily: font.button }}>{x.title}</Text>
-              {!x.go && <Text style={{ color: t.muted, fontSize: 11 }}>قريباً</Text>}
             </Pressable>
           ))}
         </View>
@@ -87,6 +83,7 @@ export default function Home() {
           </View>
         ))}
       </ScrollView>
+      <Drawer open={menu} onClose={() => setMenu(false)} />
     </SafeAreaView>
   );
 }

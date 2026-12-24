@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
+import { Image, Linking, PanResponder, Pressable, Text, View } from 'react-native';
 import { configured, supabase } from './supabase';
 import { font, Icon, useTheme } from './ui';
 
@@ -16,23 +16,25 @@ const HOUSE: Ad[] = [
 export function Banner({ loggedIn }: { loggedIn: boolean }) {
   const t = useTheme();
   const [ads, setAds] = useState(HOUSE);
-  const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
-  const scroll = useRef<ScrollViewInstance>(null);
+  const count = useRef(ads.length);
+  count.current = ads.length;
+  const step = (d: number) => setPage((p) => (p + d + count.current) % count.current);
+  // سحب يمين/يسار. بدون ScrollView عشان اتجاه RTL ما يخرّب التقليب
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderRelease: (_e, g) => { if (Math.abs(g.dx) > 40) step(g.dx > 0 ? 1 : -1); },
+  })).current;
 
   useEffect(() => {
     if (!configured) return;
     supabase.from('ads').select('*').order('position').then(({ data }) => { if (data?.length) { setAds(data as Ad[]); setPage(0); } });
   }, []);
   useEffect(() => {
-    if (!width || ads.length < 2) return;
-    const timer = setTimeout(() => {
-      const next = (page + 1) % ads.length;
-      scroll.current?.scrollTo({ x: next * width });
-      setPage(next);
-    }, 5000);
+    const timer = setTimeout(() => step(1), 5000);
     return () => clearTimeout(timer);
-  }, [page, width, ads.length]);
+  }, [page, ads.length]);
+  const a = ads[page] ?? ads[0];
 
   const open = (link: string) => {
     if (link.startsWith('https://')) Linking.openURL(link).catch(() => {});
@@ -40,23 +42,18 @@ export function Banner({ loggedIn }: { loggedIn: boolean }) {
   };
 
   return (
-    <View style={{ gap: 6 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <ScrollView ref={scroll} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={(e) => setPage(Math.round(Math.abs(e.nativeEvent.contentOffset.x) / (width || 1)) % ads.length)}>
-        {ads.map((a) => (
-          <Pressable key={a.id} accessibilityRole="button" accessibilityLabel={`${a.title}. ${a.subtitle}`} onPress={() => open(a.link)}
-            style={{ width, height: 140, borderRadius: 22, overflow: 'hidden', backgroundColor: a.color ?? '#0F5132', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 10 }}>
-            {!!a.image_url && <Image source={{ uri: a.image_url }} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} resizeMode="cover" />}
-            <View style={{ flex: 1, gap: 10, alignItems: 'flex-start' }}>
-              <Text numberOfLines={2} style={{ color: '#fff', fontFamily: font.heading, fontSize: 21 }}>{a.title}</Text>
-              {!!a.subtitle && <Text style={{ color: t.onAccent, backgroundColor: t.accent, fontFamily: font.button, borderRadius: 12, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 6 }}>{a.subtitle}</Text>}
-            </View>
-            {!!a.icon && <Ionicons name={a.icon} size={76} color="#ffffff55" />}
-          </Pressable>
-        ))}
-      </ScrollView>
+    <View style={{ gap: 6 }} {...swipe.panHandlers}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${a.title}. ${a.subtitle}`} onPress={() => open(a.link)}
+        style={{ height: 140, borderRadius: 22, overflow: 'hidden', backgroundColor: a.color ?? '#0F5132', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 10 }}>
+        {!!a.image_url && <Image source={{ uri: a.image_url }} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} resizeMode="cover" />}
+        <View style={{ flex: 1, gap: 10, alignItems: 'flex-start' }}>
+          <Text numberOfLines={2} style={{ color: '#fff', fontFamily: font.heading, fontSize: 21 }}>{a.title}</Text>
+          {!!a.subtitle && <Text style={{ color: t.onAccent, backgroundColor: t.accent, fontFamily: font.button, borderRadius: 12, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 6 }}>{a.subtitle}</Text>}
+        </View>
+        {!!a.icon && <Ionicons name={a.icon} size={76} color="#ffffff55" />}
+      </Pressable>
       <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
-        {ads.map((a, i) => <View key={a.id} style={{ width: i === page ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === page ? t.primary : t.line }} />)}
+        {ads.map((x, i) => <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={`إعلان ${i + 1}`} hitSlop={8} onPress={() => setPage(i)} style={{ width: i === page ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === page ? t.primary : t.line }} />)}
       </View>
     </View>
   );

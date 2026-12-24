@@ -1,7 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { configured, supabase, useSession } from './supabase';
 
 export type Msg = { id: string; pet_id: string; sender: string; recipient: string; sender_name: string; body: string; created_at: string; read_at: string | null };
@@ -16,16 +17,27 @@ if (native) {
   });
 }
 
-/** إشعار بنغمة PawJo. بيرجّع false إذا الإذن مرفوض */
-export async function notify(title: string, body: string, url = '') {
+/** قناة أندرويد وإذن الإشعارات. القناة لازم تنعمل قبل طلب الإذن على أندرويد 13+ */
+async function setup() {
   if (!native) return false;
-  // القناة لازم تنعمل قبل طلب الإذن على أندرويد 13+
-  await Notifications.setNotificationChannelAsync('messages', { name: 'الرسائل', importance: Notifications.AndroidImportance.HIGH, sound: 'pawjo.wav' });
-  let { granted } = await Notifications.getPermissionsAsync();
-  if (!granted) ({ granted } = await Notifications.requestPermissionsAsync());
-  if (!granted) return false;
-  await Notifications.scheduleNotificationAsync({ content: { title, body, sound: 'pawjo.wav', data: { url } }, trigger: { channelId: 'messages' } });
+  await Notifications.setNotificationChannelAsync('meow', { name: 'الرسائل والعروض', importance: Notifications.AndroidImportance.HIGH, sound: 'meow.wav' });
+  const { granted } = await Notifications.getPermissionsAsync();
+  return granted || (await Notifications.requestPermissionsAsync()).granted;
+}
+
+async function notify(title: string, body: string, url = '') {
+  if (!(await setup())) return false;
+  await Notifications.scheduleNotificationAsync({ content: { title, body, sound: 'meow.wav', data: { url } }, trigger: { channelId: 'meow' } });
   return true;
+}
+
+// العروض: بنفحص عند فتح التطبيق بس، عشان ما ناخد اتصال Realtime من كل زائر
+async function checkPromo() {
+  if (!configured || !native || (await AsyncStorage.getItem('promos')) === 'off') return;
+  const { data } = await supabase.from('ads').select('id,title,subtitle,link').eq('notify', true).order('created_at', { ascending: false }).limit(1);
+  const ad = data?.[0];
+  if (!ad || (await AsyncStorage.getItem('lastPromo')) === ad.id) return;
+  if (await notify(ad.title, ad.subtitle, ad.link)) await AsyncStorage.setItem('lastPromo', ad.id);
 }
 
 const Ctx = createContext<{ messages: Msg[]; unread: number; me?: string; error: string; add: (m: Msg) => void; reload: () => void }>({ messages: [], unread: 0, error: '', add: () => {}, reload: () => {} });
@@ -45,9 +57,16 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   }, [me]);
 
   useEffect(() => {
+    checkPromo().catch(() => {});
+    const state = AppState.addEventListener('change', (s) => { if (s === 'active') checkPromo().catch(() => {}); });
+    return () => state.remove();
+  }, []);
+
+  useEffect(() => {
     setMessages([]);
     if (!configured || !me) return;
     reload();
+    setup().catch(() => {});
     // shortcut: الإشعار بيوصل والتطبيق شغّال فقط؛ وهو مسكّر بدها Firebase (FCM) ودالة سيرفر
     const channel = supabase.channel('inbox-' + me)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me}` }, ({ new: row }) => {
@@ -65,7 +84,9 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     if (!native) return;
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const url = r.notification.request.content.data?.url;
-      if (typeof url === 'string' && url.startsWith('/chat/')) router.push(url as never);
+      if (typeof url !== 'string') return;
+      if (url.startsWith('/')) router.push(url as never);
+      else if (url.startsWith('https://')) Linking.openURL(url).catch(() => {});
     });
     return () => sub.remove();
   }, []);

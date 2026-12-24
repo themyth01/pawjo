@@ -17,7 +17,14 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.pawjo.app"
+      "package": "com.pawjo.app",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -57,7 +64,7 @@
         "expo-notifications",
         {
           "sounds": [
-            "./assets/sounds/pawjo.wav"
+            "./assets/sounds/meow.wav"
           ],
           "color": "#0F5132"
         }

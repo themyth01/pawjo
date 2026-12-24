@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { usePets } from '../lib/data';
-import { Msg, useMessages } from '../lib/messages';
-import { Button, font, Message, s, useTheme } from '../lib/ui';
+import { usePets } from '../../lib/data';
+import { Msg, useMessages } from '../../lib/messages';
+import { Button, font, Message, s, useTheme } from '../../lib/ui';
 
 export default function Messages() {
   const t = useTheme();

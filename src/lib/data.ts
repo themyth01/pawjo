@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ageText } from './age.mjs';
 import { configured, Pet, photoUrl, supabase } from './supabase';
 
@@ -33,12 +33,16 @@ export const petImage = (p: Pet) => petImages(p)[0] ?? require('../../assets/mar
 export function usePets() {
   const [pets, setPets] = useState<Pet[] | undefined>(configured ? undefined : SAMPLE_PETS);
   const [error, setError] = useState('');
+  // آخر نسخة محفوظة بتظهر فوراً، وبعدها التحديث من السيرفر
+  useEffect(() => { if (configured) AsyncStorage.getItem('cache:pets').then((v) => v && setPets((old) => old ?? JSON.parse(v))); }, []);
   const load = useCallback(async () => {
     if (!configured) return;
     // shortcut: آخر 200 إعلان والفلترة على الجهاز؛ لما يكثروا بدها صفحات وبحث بالسيرفر
     const { data, error } = await supabase.from('pets').select('*').order('created_at', { ascending: false }).limit(200);
     setError(error ? 'ما قدرنا نحمّل الإعلانات. تأكد من الإنترنت واسحب للتحديث.' : '');
     setPets((old) => (data as Pet[] | null) ?? old ?? []);
+    // المنشور فقط: إعلاناتي المعلّقة ما بتنحفظ على الجهاز
+    if (data) AsyncStorage.setItem('cache:pets', JSON.stringify((data as Pet[]).filter((p) => p.status === 'approved')));
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   return { pets, error, load };
@@ -61,9 +65,11 @@ export function usePlaces() {
   const [error, setError] = useState('');
   useFocusEffect(useCallback(() => {
     if (!configured) return;
+    AsyncStorage.getItem('cache:places').then((v) => v && setPlaces((old) => old ?? JSON.parse(v)));
     supabase.from('places').select('*').order('name').then(({ data, error }) => {
       setError(error ? 'ما قدرنا نحمّل الأماكن.' : '');
       setPlaces((old) => (data as Place[] | null) ?? old ?? []);
+      if (data) AsyncStorage.setItem('cache:places', JSON.stringify(data));
     });
   }, []));
   return { places, error };

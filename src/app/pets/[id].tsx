@@ -29,8 +29,10 @@ export default function PetDetails() {
     if (!session) { setPending(via); router.push('/auth?mode=login'); return; }
     setError('');
     if (via === 'chat') { if (session.user.id !== pet!.owner) router.push(`/chat/${id}?with=${pet!.owner}`); return; }
-    const { data } = await supabase.from('pet_contacts').select('phone').eq('pet_id', id).maybeSingle();
-    if (!data) return setError('ما قدرنا نجيب رقم التواصل. جرّب كمان مرة.');
+    const { data: number, error: failed } = await supabase.rpc('get_contact', { p_pet: id });
+    if (failed?.message.includes('rate_limit')) return setError('وصلت حد أرقام التواصل لليوم. جرّب بكرا أو ابعت رسالة داخل التطبيق.');
+    if (!number) return setError('ما قدرنا نجيب رقم التواصل. جرّب كمان مرة.');
+    const data = { phone: number as string };
     setPhone(data.phone);
     const url = via === 'tel' ? `tel:+${data.phone}`
       : `https://wa.me/${data.phone}?text=${encodeURIComponent('مرحبا، شفت إعلان ' + pet!.name + ' على PawJo وبدي أتبناه')}`;
