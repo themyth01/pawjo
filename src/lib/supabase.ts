@@ -13,6 +13,7 @@ export const supabase = createClient(url || 'http://localhost', key || 'missing'
 export type Pet = {
   id: string; owner: string; name: string; type: string; age: string; sex: string;
   city: string; description: string; photo_path: string | null; status: string;
+  healthy: boolean; vaccinated: boolean; neutered: boolean; extra_photos: string[];
 };
 
 export const photoUrl = (path: string | null) =>

@@ -10,7 +10,7 @@ GitHub بيبني الـ APK مع كل رفع على main (أو من Actions > B
 ## التشغيل للتجربة على ويندوز
 1. ثبّت Node.js (LTS) من nodejs.org، وتطبيق **Expo Go** على الموبايل.
 2. اعمل مشروع مجاني على supabase.com، وبعدها:
-   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة.
+   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql`.
    - Project Settings > API: انسخ الرابط ومفتاح anon (مش service_role أبداً).
    - Authentication > Email Templates > Reset Password: ضيف `{{ .Token }}` بالرسالة، عشان رمز استعادة كلمة المرور.
 3. انسخ `.env.example` باسم `.env` وحط القيمتين.
@@ -38,3 +38,7 @@ Supabase > Table Editor > pets: غيّر `status` من `pending` إلى `approve
 ## الشعار
 `branding/` فيه SVG وPNG (ملوّن، أبيض، أسود، أفقي، رأسي، رمز). متتبّع آلياً من صورة لوحتك،
 فقبل الطباعة خلّي مصمم ينظّف المنحنيات.
+
+## معاينة بدون ربط
+بدون مفاتيح Supabase بيعرض التطبيق أمثلة معلّمة «مثال». صور `assets/preview/` مقصوصة من صورة التصميم وبدقة قليلة: بدّلها بالأصلية قبل الإطلاق.
+المحلات والعيادات بتنضاف من Table Editor > places.

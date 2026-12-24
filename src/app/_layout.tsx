@@ -20,7 +20,7 @@ export default function Layout() {
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerTintColor: t.primary, headerTitleStyle: { fontFamily: font.heading }, contentStyle: { backgroundColor: t.bg }, headerShadowVisible: false }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="pets/index" options={{ title: 'التبنّي' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pets/[id]" options={{ title: '' }} />
         <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنّي' }} />
         <Stack.Screen name="auth" options={{ title: 'حسابك', presentation: 'modal' }} />

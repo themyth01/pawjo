@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router } from 'expo-router';
 import { Image, ScrollView, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,19 +9,20 @@ export default function Welcome() {
   const t = useTheme();
   const dark = useColorScheme() === 'dark';
   const session = useSession();
-  if (session) return <Redirect href="/pets" />;
+  if (session) return <Redirect href="/home" />;
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={[s.page, { flexGrow: 1, justifyContent: 'center' }]}>
-        <View style={{ alignItems: 'center', gap: 12 }} accessible accessibilityLabel="PawJo باوجو">
-          <Image source={dark ? require('../../assets/mark-on-dark.png') : require('../../assets/mark.png')} style={{ width: 180, height: 188 }} resizeMode="contain" />
-          <Image source={dark ? require('../../assets/wordmark-on-dark.png') : require('../../assets/wordmark.png')} style={{ width: 220, height: 109 }} resizeMode="contain" />
+      <ScrollView contentContainerStyle={[s.page, { flexGrow: 1, justifyContent: 'center', gap: 10 }]}>
+        <View style={{ alignItems: 'center' }} accessible accessibilityLabel="PawJo باوجو">
+          <Image source={dark ? require('../../assets/mark-on-dark.png') : require('../../assets/mark.png')} style={{ width: 100, height: 104 }} resizeMode="contain" />
+          <Image source={dark ? require('../../assets/wordmark-on-dark.png') : require('../../assets/wordmark.png')} style={{ width: 170, height: 84 }} resizeMode="contain" />
         </View>
-        <Text style={{ fontFamily: font.heading, fontSize: 28, color: t.text, textAlign: 'center' }}>لاقي رفيقك</Text>
-        <Text style={{ color: t.muted, textAlign: 'center', fontSize: 16 }}>تبنَّ حيوان أليف بالأردن، أو لاقي بيت لحيوان بحاجة إلك.</Text>
-        <Button title="تصفّح كزائر" onPress={() => router.push('/pets')} />
+        <Text style={{ fontFamily: font.button, fontSize: 17, color: t.text, textAlign: 'center' }}>كل ما يخص حيوانات الكفوف في مكان واحد</Text>
+        <Ionicons name="heart" size={20} color={t.accent} style={{ alignSelf: 'center' }} />
+        <Image source={require('../../assets/preview/hero.jpg')} style={{ width: '100%', height: 300, borderRadius: 28 }} resizeMode="cover" accessibilityLabel="كلب وقطة" />
+        <Button title="تصفّح كزائر" onPress={() => router.push('/home')} />
         <Button title="تسجيل الدخول" kind="secondary" onPress={() => router.push('/auth?mode=login')} />
-        <Button title="إنشاء حساب" kind="link" onPress={() => router.push('/auth?mode=signup')} />
+        <Button title="إنشاء حساب جديد" kind="link" onPress={() => router.push('/auth?mode=signup')} />
       </ScrollView>
     </SafeAreaView>
   );

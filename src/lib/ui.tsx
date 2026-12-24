@@ -1,4 +1,5 @@
-import { ReactNode } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
 
 // ألوان لوحة الهوية. التراكوتا للتمييز فقط، والنص فوقها فحمي (التباين)
@@ -22,13 +23,18 @@ export function Button({ title, onPress, kind = 'primary', busy, style }: { titl
   );
 }
 
-export function Input({ label, ...p }: TextInputProps & { label: string }) {
+export type Icon = ComponentProps<typeof Ionicons>['name'];
+
+export function Input({ label, icon, ...p }: TextInputProps & { label: string; icon?: Icon }) {
   const t = useTheme();
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ color: t.text }}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor={t.muted} {...p}
-        style={[s.input, { color: t.text, backgroundColor: t.card, borderColor: t.line }, p.multiline && { minHeight: 90, textAlignVertical: 'top' }]} />
+      {!icon && <Text style={{ color: t.text }}>{label}</Text>}
+      <View style={[s.field, { backgroundColor: t.card, borderColor: t.line }]}>
+        {icon && <Ionicons name={icon} size={20} color={t.primary} />}
+        <TextInput accessibilityLabel={label} placeholder={icon ? label : undefined} placeholderTextColor={t.muted} {...p}
+          style={[s.input, { color: t.text }, p.multiline && { minHeight: 90, textAlignVertical: 'top' }]} />
+      </View>
     </View>
   );
 }
@@ -56,7 +62,8 @@ export function Message({ children, error }: { children: ReactNode; error?: bool
 export const s = StyleSheet.create({
   page: { padding: 20, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   btn: { minHeight: 50, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, textAlign: Platform.OS === 'web' ? 'right' : undefined },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14 },
+  input: { flex: 1, minWidth: 0, paddingVertical: 12, fontSize: 16, textAlign: Platform.OS === 'web' ? 'right' : undefined },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -1,8 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Switch, Text, View } from 'react-native';
-import { supabase } from '../lib/supabase';
-import { Button, Input, Message, s, useTheme } from '../lib/ui';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { configured, supabase } from '../lib/supabase';
+import { Button, font, Input, Message, s, useTheme } from '../lib/ui';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'code';
 
@@ -21,7 +22,7 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
 
   const go = (m: Mode) => { setMode(m); setError(''); setInfo(''); };
-  const done = () => (router.canGoBack() ? router.back() : router.replace('/pets'));
+  const done = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   function invalid() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'اكتب بريد إلكتروني صحيح.';
@@ -37,6 +38,7 @@ export default function Auth() {
   }
 
   async function submit() {
+    if (!configured) return setError('نسخة معاينة: التطبيق لسا مش مربوط بقاعدة البيانات.');
     const bad = invalid();
     if (bad) return setError(bad);
     setBusy(true); setError(''); setInfo('');
@@ -71,17 +73,18 @@ export default function Auth() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        {mode === 'signup' && <Input label="الاسم" value={name} onChangeText={setName} autoComplete="name" />}
-        <Input label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+        {mode === 'signup' && <Text style={{ color: t.text, fontFamily: font.button, fontSize: 18, textAlign: 'center' }}>{'انضم إلى عائلة PawJo\nوابدأ رحلتك مع الحيوانات الأليفة'}</Text>}
+        {mode === 'signup' && <Input icon="person-outline" label="الاسم الكامل" value={name} onChangeText={setName} autoComplete="name" />}
+        <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         {mode === 'code' && <Input label="الرمز" value={code} onChangeText={setCode} keyboardType="number-pad" />}
-        {mode !== 'forgot' && <Input label={mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور'} value={password} onChangeText={setPassword} secureTextEntry />}
+        {mode !== 'forgot' && <Input icon="lock-closed-outline" label={mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور'} value={password} onChangeText={setPassword} secureTextEntry />}
         {mode === 'signup' && (
           <>
-            <Input label="تأكيد كلمة المرور" value={confirm} onChangeText={setConfirm} secureTextEntry />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Switch value={agreed} onValueChange={setAgreed} accessibilityLabel="أوافق على الشروط وسياسة الخصوصية" />
+            <Input icon="lock-closed-outline" label="تأكيد كلمة المرور" value={confirm} onChangeText={setConfirm} secureTextEntry />
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={t.primary} />
               <Text style={{ color: t.text, flex: 1 }}>أوافق على الشروط وسياسة الخصوصية</Text>
-            </View>
+            </Pressable>
             <Button title="اقرأ الشروط" kind="link" onPress={() => router.push('/terms')} />
           </>
         )}
