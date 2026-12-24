@@ -14,3 +14,10 @@ assert.equal(ageText(11), '11 شهر');
 assert.equal(ageText(24), 'سنتين');
 assert.equal(ageText(18), 'سنة و6 أشهر');
 console.log('age OK');
+
+import { km, norm } from './src/lib/geo.mjs';
+const amman = { lat: 31.9539, lng: 35.9106 }, irbid = { lat: 32.5556, lng: 35.85 };
+assert.equal(km(amman, amman), 0);
+assert.ok(Math.abs(km(amman, irbid) - 67) < 2);
+assert.ok(norm('قِطَّة أليفة').includes(norm('قطه اليفه')));
+console.log('geo OK');

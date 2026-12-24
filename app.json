@@ -46,6 +46,21 @@
           "supportsRTL": true,
           "forcesRTL": true
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PawJo يستخدم موقعك ليعرض أقرب العيادات والمحلات."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/pawjo.wav"
+          ],
+          "color": "#0F5132"
+        }
       ]
     ],
     "scheme": "pawjo"

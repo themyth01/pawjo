@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Banner } from '../../lib/banner';
 import { PetCard } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
+import { useMessages } from '../../lib/messages';
+import { useSession } from '../../lib/supabase';
 import { Chips, CITIES, font, Icon, Input, Message, s, useTheme } from '../../lib/ui';
 
 export default function Home() {
@@ -14,8 +17,16 @@ export default function Home() {
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
   const [showCities, setShowCities] = useState(false);
+  const session = useSession();
+  const { unread } = useMessages();
   const shown = pets?.filter((p) => !city || p.city === city).slice(0, 4);
-  const openPets = () => router.navigate({ pathname: '/pets', params: { q, city } });
+  const openPets = () => router.navigate({ pathname: '/pets', params: { city } });
+  const search = () => router.push({ pathname: '/search', params: { q } });
+  const actions: { label: string; icon: Icon; url: '/favorites' | '/notifications' | '/messages'; badge?: number }[] = [
+    { label: 'مفضلتي', icon: 'heart-outline', url: '/favorites' },
+    { label: 'الإشعارات', icon: 'notifications-outline', url: '/notifications', badge: unread },
+    { label: 'الرسائل', icon: 'chatbubbles-outline', url: '/messages', badge: unread },
+  ];
 
   const tiles: { title: string; icon: Icon; go?: () => void }[] = [
     { title: 'التبني', icon: 'paw', go: openPets },
@@ -32,22 +43,18 @@ export default function Home() {
             <Ionicons name="location" size={20} color={t.primary} />
             <Text style={{ fontFamily: font.heading, fontSize: 17, color: t.text }}>{city || 'كل الأردن'}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="حسابي" onPress={() => router.navigate('/account')}>
-            <Ionicons name="person-circle" size={36} color={t.primary} />
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            {actions.map((x) => (
+              <Pressable key={x.url} accessibilityRole="button" accessibilityLabel={x.badge ? `${x.label}، ${x.badge} جديد` : x.label} onPress={() => router.push(x.url)} hitSlop={8}>
+                <Ionicons name={x.icon} size={27} color={t.primary} />
+                {!!x.badge && <Text style={{ position: 'absolute', top: -6, right: -8, minWidth: 18, textAlign: 'center', backgroundColor: '#D93A2B', color: '#fff', fontSize: 11, borderRadius: 9, overflow: 'hidden', paddingHorizontal: 4 }}>{x.badge}</Text>}
+              </Pressable>
+            ))}
+          </View>
         </View>
         {showCities && <Chips options={CITIES} value={city} onChange={(c) => { setCity(c); setShowCities(false); }} all="كل الأردن" />}
-        <Input icon="search" label="ابحث عن حيوان..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={openPets} />
-
-        <View style={{ flexDirection: 'row', backgroundColor: '#3C4A23', borderRadius: 22, overflow: 'hidden', height: 160 }}>
-          <View style={{ flex: 1, padding: 16, justifyContent: 'center', gap: 12, alignItems: 'flex-start' }}>
-            <Text style={{ color: '#fff', fontFamily: font.heading, fontSize: 22 }}>{'منزل جديد\nلصديق مخلص'}</Text>
-            <Pressable accessibilityRole="button" onPress={openPets} style={{ backgroundColor: t.accent, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 8 }}>
-              <Text style={{ color: t.onAccent, fontFamily: font.button }}>تصفّح للتبني</Text>
-            </Pressable>
-          </View>
-          <Image source={require('../../../assets/preview/banner.jpg')} style={{ width: 150, height: 160 }} />
-        </View>
+        <Input icon="search" label="ابحث عن أي إشي..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={search} />
+        <Banner loggedIn={!!session} />
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {tiles.map((x) => (
@@ -59,6 +66,12 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+
+        <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: '/places', params: { kind: '', near: '1' } })}
+          style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: t.primary }}>
+          <Ionicons name="navigate" size={20} color={t.primary} />
+          <Text style={{ color: t.primary, fontFamily: font.button, fontSize: 16 }}>عيادات ومحلات قريبة مني</Text>
+        </Pressable>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontFamily: font.heading, fontSize: 19, color: t.text }}>أحدث الحيوانات للتبني</Text>

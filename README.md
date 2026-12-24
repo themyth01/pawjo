@@ -10,7 +10,7 @@ GitHub بيبني الـ APK مع كل رفع على main (أو من Actions > B
 ## التشغيل للتجربة على ويندوز
 1. ثبّت Node.js (LTS) من nodejs.org، وتطبيق **Expo Go** على الموبايل.
 2. اعمل مشروع مجاني على supabase.com، وبعدها:
-   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql`.
+   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql` ثم `supabase/004_messages_support.sql`.
    - Project Settings > API: انسخ الرابط ومفتاح anon (مش service_role أبداً).
    - Authentication > Email Templates > Reset Password: ضيف `{{ .Token }}` بالرسالة، عشان رمز استعادة كلمة المرور.
 3. انسخ `.env.example` باسم `.env` وحط القيمتين.
@@ -31,9 +31,10 @@ Supabase > Table Editor > pets: غيّر `status` من `pending` إلى `approve
 
 ## لسا
 - دخول Google وApple (بدهم حسابات مطوّر ومفاتيح).
-- السوق، المحلات والعيادات، المجتمع، المفقود، الرسائل، ملف الحيوان، لوحة التحكم.
+- السوق، المجتمع، المفقود، ملف الحيوان، لوحة التحكم.
+- إشعار الرسائل والتطبيق مسكّر (بده مشروع Firebase ودالة سيرفر).
 - الإنجليزية.
-- قبل المتاجر: حذف الحساب (شرط من Apple وGoogle)، إبلاغ عن إعلان، ومراجعة قانونية للشروط.
+- قبل المتاجر: حذف الحساب (شرط من Apple وGoogle)، حظر مستخدم، ومراجعة قانونية للشروط.
 
 ## الشعار
 `branding/` فيه SVG وPNG (ملوّن، أبيض، أسود، أفقي، رأسي، رمز). متتبّع آلياً من صورة لوحتك،
@@ -42,4 +43,5 @@ Supabase > Table Editor > pets: غيّر `status` من `pending` إلى `approve
 ## معاينة بدون ربط
 بدون مفاتيح Supabase بيعرض التطبيق أمثلة معلّمة «مثال». صور `assets/preview/` مقصوصة من صورة التصميم وبدقة قليلة: بدّلها بالأصلية قبل الإطلاق.
 المحلات والعيادات بتنضاف من Table Editor > places.
-بيانات المكان: `about` النبذة، `services` الخدمات، `hours` الدوام، `price_from` السعر، `maps_url` رابط خرائط.
+بيانات المكان: `about` النبذة، `services` الخدمات، `hours` الدوام، `price_from` السعر، `maps_url` رابط خرائط، `lat` و`lng` للترتيب حسب القرب (من خرائط Google: كبسة طويلة على المكان وانسخ الرقمين).
+البلاغات ورسائل الدعم بتوصل على جدول `reports`. إعلانات الشريط من جدول `ads` (`title`, `subtitle`, `image_url`, `link`).

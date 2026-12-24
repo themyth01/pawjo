@@ -16,7 +16,7 @@ export default function PetDetails() {
   const [photo, setPhoto] = useState(0);
   const [error, setError] = useState('');
   const [phone, setPhone] = useState('');
-  const [pending, setPending] = useState<'wa' | 'tel'>();
+  const [pending, setPending] = useState<'wa' | 'tel' | 'chat'>();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -24,10 +24,11 @@ export default function PetDetails() {
     supabase.from('pets').select('*').eq('id', id).maybeSingle().then(({ data }) => setPet(data as Pet | null));
   }, [id, session?.user.id]);
 
-  async function contact(via: 'wa' | 'tel') {
+  async function contact(via: 'wa' | 'tel' | 'chat') {
     if (!configured) return setError('هاد إعلان مثال، ما إله رقم تواصل.');
     if (!session) { setPending(via); router.push('/auth?mode=login'); return; }
     setError('');
+    if (via === 'chat') { if (session.user.id !== pet!.owner) router.push(`/chat/${id}?with=${pet!.owner}`); return; }
     const { data } = await supabase.from('pet_contacts').select('phone').eq('pet_id', id).maybeSingle();
     if (!data) return setError('ما قدرنا نجيب رقم التواصل. جرّب كمان مرة.');
     setPhone(data.phone);
@@ -90,6 +91,7 @@ export default function PetDetails() {
         <Text style={{ color: t.text, fontSize: 16, lineHeight: 26 }}>{pet.description}</Text>
         {!!phone && <Text selectable style={{ color: t.text, textAlign: 'center' }}>{'\u200E+' + phone}</Text>}
         <Message error>{error}</Message>
+        {session?.user.id !== pet.owner && <Text accessibilityRole="link" onPress={() => router.push(`/support?pet=${configured ? pet.id : ''}`)} style={{ color: t.muted, textAlign: 'center', textDecorationLine: 'underline' }}>بلّغ عن هذا الإعلان</Text>}
       </ScrollView>
       <View style={[s.page, { flexDirection: 'row', paddingVertical: 12, gap: 10 }]}>
         {session && session.user.id === pet.owner
@@ -97,6 +99,9 @@ export default function PetDetails() {
           : <>
               <Pressable accessibilityRole="button" accessibilityLabel="اتصال" onPress={() => contact('tel')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="call" size={22} color={t.primary} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="رسالة داخل التطبيق" onPress={() => contact('chat')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="chatbubble-ellipses" size={22} color={t.primary} />
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => contact('wa')} style={{ flex: 1, height: 50, borderRadius: 16, backgroundColor: t.accent, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="paw" size={20} color={t.onAccent} />

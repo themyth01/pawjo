@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nManager, Platform } from 'react-native';
+import { MessagesProvider } from '../lib/messages';
 import { font, useTheme } from '../lib/ui';
 
 SplashScreen.preventAutoHideAsync();
@@ -16,7 +17,7 @@ export default function Layout() {
   useEffect(() => { if (loaded || error) SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (
-    <>
+    <MessagesProvider>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerTintColor: t.primary, headerTitleStyle: { fontFamily: font.heading }, contentStyle: { backgroundColor: t.bg }, headerShadowVisible: false }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -25,8 +26,15 @@ export default function Layout() {
         <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنّي' }} />
         <Stack.Screen name="places/[id]" options={{ title: '' }} />
         <Stack.Screen name="auth" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="search" options={{ title: 'البحث' }} />
+        <Stack.Screen name="favorites" options={{ title: 'مفضلتي' }} />
+        <Stack.Screen name="my-ads" options={{ title: 'إعلاناتي' }} />
+        <Stack.Screen name="messages" options={{ title: 'الرسائل' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: 'محادثة' }} />
+        <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
+        <Stack.Screen name="support" options={{ title: 'الإبلاغ والدعم' }} />
         <Stack.Screen name="terms" options={{ title: 'الشروط والخصوصية' }} />
       </Stack>
-    </>
+    </MessagesProvider>
   );
 }

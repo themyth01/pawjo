@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ageText } from './age.mjs';
 import { configured, Pet, photoUrl, supabase } from './supabase';
 
-export type Place = { id: string; kind: 'shop' | 'clinic'; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null };
+export type Place = { id: string; kind: 'shop' | 'clinic'; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null; lat?: number | null; lng?: number | null };
 
 // وضع المعاينة: أمثلة معلّمة بوضوح، وبتختفي أول ما يتربط Supabase
 const sample = (id: string, name: string, type: string, months: number, sex: string, description: string): Pet => ({
@@ -22,8 +22,8 @@ const SAMPLE_IMAGES: Record<string, number> = {
   'sample-kitten': require('../../assets/preview/kitten.jpg'),
 };
 export const SAMPLE_PLACES: Place[] = [
-  { id: 's1', kind: 'clinic', name: 'عيادة بيطرية (مثال)', city: 'عمّان', address: 'عنوان العيادة', phone: '', maps_url: '', about: 'هون بتظهر نبذة عن العيادة والأطباء.', hours: 'السبت – الخميس، 10 ص – 8 م', services: ['فحص', 'تطعيم', 'تعقيم', 'جراحة'], price_from: 10 },
-  { id: 's2', kind: 'shop', name: 'محل مستلزمات (مثال)', city: 'إربد', address: 'عنوان المحل', phone: '', maps_url: '', about: 'هون بتظهر نبذة عن المحل.', hours: 'يومياً، 9 ص – 10 م', services: ['طعام', 'ألعاب', 'رمل قطط'], price_from: 2 },
+  { id: 's1', kind: 'clinic', name: 'عيادة بيطرية (مثال)', city: 'عمّان', address: 'عنوان العيادة', phone: '', maps_url: '', about: 'هون بتظهر نبذة عن العيادة والأطباء.', hours: 'السبت – الخميس، 10 ص – 8 م', services: ['فحص', 'تطعيم', 'تعقيم', 'جراحة'], price_from: 10, lat: 31.955, lng: 35.91 },
+  { id: 's2', kind: 'shop', name: 'محل مستلزمات (مثال)', city: 'إربد', address: 'عنوان المحل', phone: '', maps_url: '', about: 'هون بتظهر نبذة عن المحل.', hours: 'يومياً، 9 ص – 10 م', services: ['طعام', 'ألعاب', 'رمل قطط'], price_from: 2, lat: 32.556, lng: 35.85 },
 ];
 
 export const petImages = (p: Pet) =>

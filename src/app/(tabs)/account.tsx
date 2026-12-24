@@ -1,29 +1,39 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
-import { PetRow } from '../../lib/cards';
-import { useFavorites, usePets } from '../../lib/data';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useMessages } from '../../lib/messages';
 import { supabase, useSession } from '../../lib/supabase';
-import { Button, font, Message, s, useTheme } from '../../lib/ui';
+import { Button, font, Icon, s, useTheme } from '../../lib/ui';
+
+const ROWS: { title: string; icon: Icon; url: '/my-ads' | '/favorites' | '/messages' | '/notifications' | '/support' | '/terms' }[] = [
+  { title: 'إعلاناتي', icon: 'megaphone', url: '/my-ads' },
+  { title: 'مفضلتي', icon: 'heart', url: '/favorites' },
+  { title: 'الرسائل', icon: 'chatbubbles', url: '/messages' },
+  { title: 'الإشعارات', icon: 'notifications', url: '/notifications' },
+  { title: 'الإبلاغ عن مشكلة والدعم', icon: 'help-buoy', url: '/support' },
+  { title: 'الشروط والخصوصية', icon: 'document-text', url: '/terms' },
+];
 
 export default function Account() {
   const t = useTheme();
   const session = useSession();
-  const { pets } = usePets();
-  const { favs, toggle } = useFavorites();
-  const list = (title: string, items: typeof pets, empty: string) => (
-    <View style={{ gap: 10 }}>
-      <Text style={{ fontFamily: font.heading, fontSize: 19, color: t.text }}>{title}</Text>
-      {items?.length ? items.map((p) => <PetRow key={p.id} pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />) : <Message>{empty}</Message>}
-    </View>
-  );
+  const { unread } = useMessages();
   return (
     <ScrollView contentContainerStyle={s.page}>
       {session
-        ? <Text style={{ color: t.text, textAlign: 'center' }}>{session.user.user_metadata?.name || session.user.email}</Text>
+        ? <Text style={{ color: t.text, textAlign: 'center', fontFamily: font.heading, fontSize: 19 }}>{session.user.user_metadata?.name || session.user.email}</Text>
         : <Button title="تسجيل الدخول / إنشاء حساب" onPress={() => router.push('/auth?mode=login')} />}
-      {session && list('إعلاناتي', pets?.filter((p) => p.owner === session.user.id), 'ما عندك إعلانات.')}
-      {list('مفضلتي', pets?.filter((p) => favs.includes(p.id)), 'اضغط على القلب بأي إعلان ليظهر هون.')}
-      <Button title="الشروط والخصوصية" kind="link" onPress={() => router.push('/terms')} />
+      <View style={{ backgroundColor: t.card, borderRadius: 20, borderWidth: 1, borderColor: t.line, overflow: 'hidden' }}>
+        {ROWS.map((r, i) => (
+          <Pressable key={r.url} accessibilityRole="button" onPress={() => router.push(r.url)}
+            style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <Ionicons name={r.icon} size={22} color={t.primary} />
+            <View style={{ flex: 1, alignItems: 'flex-start' }}><Text style={{ color: t.text, fontSize: 16 }}>{r.title}</Text></View>
+            {r.url === '/messages' && !!unread && <Text style={{ color: t.onAccent, backgroundColor: t.accent, borderRadius: 11, overflow: 'hidden', minWidth: 22, textAlign: 'center' }}>{unread}</Text>}
+            <Ionicons name="chevron-back" size={18} color={t.muted} />
+          </Pressable>
+        ))}
+      </View>
       {session && <Button title="تسجيل الخروج" kind="secondary" onPress={() => supabase.auth.signOut()} />}
     </ScrollView>
   );
