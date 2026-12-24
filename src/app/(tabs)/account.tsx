@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
-import { PetCard } from '../../lib/cards';
+import { PetRow } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
 import { supabase, useSession } from '../../lib/supabase';
 import { Button, font, Message, s, useTheme } from '../../lib/ui';
@@ -13,7 +13,7 @@ export default function Account() {
   const list = (title: string, items: typeof pets, empty: string) => (
     <View style={{ gap: 10 }}>
       <Text style={{ fontFamily: font.heading, fontSize: 19, color: t.text }}>{title}</Text>
-      {items?.length ? items.map((p) => <PetCard key={p.id} pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />) : <Message>{empty}</Message>}
+      {items?.length ? items.map((p) => <PetRow key={p.id} pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />) : <Message>{empty}</Message>}
     </View>
   );
   return (

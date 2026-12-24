@@ -1,9 +1,19 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
-import { PetCard } from '../../lib/cards';
+import { ComponentProps, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { PetRow } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
-import { Button, Chips, CITIES, Input, Message, s, TYPES, useTheme } from '../../lib/ui';
+import { SearchBar, Section } from '../../lib/filters';
+import { Chips, CITIES, font, Message, s, useTheme } from '../../lib/ui';
+
+const CATEGORIES: [string, string, ComponentProps<typeof MaterialCommunityIcons>['name']][] = [
+  ['', 'الكل', 'view-grid'], ['قط', 'قطط', 'cat'], ['كلب', 'كلاب', 'dog'], ['أرنب', 'أرانب', 'rabbit'], ['طير', 'طيور', 'bird'], ['غير ذلك', 'غيرها', 'turtle'],
+];
+const SORTS = ['الأحدث', 'الأصغر عمراً', 'الأكبر عمراً'];
+const AGES = ['أقل من 6 أشهر', '6–12 شهر', '1–3 سنوات', 'أكبر من 3'];
+const RANGES = [[0, 5], [6, 12], [13, 36], [37, 999]];
+const HEALTH = ['مطعّم', 'معقّم'];
 
 export default function Pets() {
   const t = useTheme();
@@ -13,28 +23,58 @@ export default function Pets() {
   const [q, setQ] = useState('');
   const [type, setType] = useState('');
   const [city, setCity] = useState('');
-  const [showCities, setShowCities] = useState(false);
+  const [sex, setSex] = useState('');
+  const [age, setAge] = useState('');
+  const [health, setHealth] = useState('');
+  const [sort, setSort] = useState(SORTS[0]);
   useEffect(() => { setQ(params.q ?? ''); setCity(params.city ?? ''); }, [params.q, params.city]);
 
-  const shown = pets?.filter((p) => (!type || p.type === type) && (!city || p.city === city) && (p.name + ' ' + p.description).includes(q.trim()));
+  const range = RANGES[AGES.indexOf(age)];
+  const shown = pets?.filter((p) =>
+    (!type || p.type === type) && (!city || p.city === city) && (!sex || p.sex === sex) &&
+    (!range || (p.age_months != null && p.age_months >= range[0] && p.age_months <= range[1])) &&
+    (!health || (health === HEALTH[0] ? p.vaccinated : p.neutered)) &&
+    (p.name + ' ' + p.description).includes(q.trim()));
+  if (sort !== SORTS[0]) {
+    const dir = sort === SORTS[1] ? 1 : -1;
+    // الإعلانات بدون عمر رقمي بآخر القائمة
+    shown?.sort((a, b) => (a.age_months == null ? 1 : b.age_months == null ? -1 : (a.age_months - b.age_months) * dir));
+  }
+  const active = [city, sex, age, health, sort !== SORTS[0]].filter(Boolean).length;
 
   return (
     <FlatList
       data={shown}
       keyExtractor={(p) => p.id}
       contentContainerStyle={s.page}
+      keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
       ListHeaderComponent={
-        <View style={{ gap: 12 }}>
-          <Input icon="search" label="اسم أو وصف" value={q} onChangeText={setQ} />
-          <Chips options={TYPES} value={type} onChange={setType} all="الكل" />
-          <Button title={city || 'كل المدن'} kind="secondary" onPress={() => setShowCities(!showCities)} />
-          {showCities && <Chips options={CITIES} value={city} onChange={(c) => { setCity(c); setShowCities(false); }} all="كل المدن" />}
+        <View style={{ gap: 14 }}>
+          <SearchBar label="ابحث بالاسم أو الوصف" value={q} onChange={setQ} active={active} count={shown?.length ?? 0}
+            onReset={() => { setCity(''); setSex(''); setAge(''); setHealth(''); setSort(SORTS[0]); }}>
+            <Section title="الترتيب"><Chips options={SORTS} value={sort} onChange={setSort} /></Section>
+            <Section title="العمر"><Chips options={AGES} value={age} onChange={setAge} all="كل الأعمار" /></Section>
+            <Section title="الجنس"><Chips options={['ذكر', 'أنثى']} value={sex} onChange={setSex} all="الكل" /></Section>
+            <Section title="الصحة"><Chips options={HEALTH} value={health} onChange={setHealth} all="الكل" /></Section>
+            <Section title="المدينة"><Chips options={CITIES} value={city} onChange={setCity} all="كل المدن" /></Section>
+          </SearchBar>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
+            {CATEGORIES.map(([value, label, icon]) => (
+              <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: type === value }} onPress={() => setType(value)} style={{ alignItems: 'center', gap: 4 }}>
+                <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', backgroundColor: type === value ? t.primary : t.card, borderWidth: 1, borderColor: type === value ? t.primary : t.line }}>
+                  <MaterialCommunityIcons name={icon} size={30} color={type === value ? t.onPrimary : t.primary} />
+                </View>
+                <Text style={{ color: type === value ? t.primary : t.muted, fontFamily: font.button }}>{label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+          {shown && <Text style={{ color: t.muted, textAlign: 'auto' }}>{`\u200F${shown.length} نتيجة`}</Text>}
           <Message error>{error}</Message>
         </View>
       }
-      ListEmptyComponent={shown ? <Message>{pets?.length ? 'ما في نتائج.' : 'ما في إعلانات لسا. كن أول من يضيف.'}</Message> : <ActivityIndicator color={t.primary} />}
-      renderItem={({ item: p }) => <PetCard pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />}
+      ListEmptyComponent={shown ? <Message>{pets?.length ? 'ما في نتائج. جرّب تمسح الخيارات.' : 'ما في إعلانات لسا. كن أول من يضيف.'}</Message> : <ActivityIndicator color={t.primary} />}
+      renderItem={({ item: p }) => <PetRow pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />}
     />
   );
 }

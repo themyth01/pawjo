@@ -6,3 +6,11 @@ assert.equal(jordanPhone('٠٧٨١٢٣٤٥٦٧'), '962781234567');
 assert.equal(jordanPhone('061234567'), null);
 assert.equal(jordanPhone('079123456'), null);
 console.log('phone OK');
+
+import { ageText } from './src/lib/age.mjs';
+assert.equal(ageText(1), 'شهر');
+assert.equal(ageText(6), '6 أشهر');
+assert.equal(ageText(11), '11 شهر');
+assert.equal(ageText(24), 'سنتين');
+assert.equal(ageText(18), 'سنة و6 أشهر');
+console.log('age OK');

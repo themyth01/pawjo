@@ -23,7 +23,8 @@ export default function Layout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pets/[id]" options={{ title: '' }} />
         <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنّي' }} />
-        <Stack.Screen name="auth" options={{ title: 'حسابك', presentation: 'modal' }} />
+        <Stack.Screen name="places/[id]" options={{ title: '' }} />
+        <Stack.Screen name="auth" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="terms" options={{ title: 'الشروط والخصوصية' }} />
       </Stack>
     </>

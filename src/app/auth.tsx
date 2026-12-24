@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, useColorScheme, View } from 'react-native';
 import { configured, supabase } from '../lib/supabase';
 import { Button, font, Input, Message, s, useTheme } from '../lib/ui';
 
@@ -9,6 +9,8 @@ type Mode = 'login' | 'signup' | 'forgot' | 'code';
 
 export default function Auth() {
   const t = useTheme();
+  const dark = useColorScheme() === 'dark';
+  const [show, setShow] = useState(false);
   const params = useLocalSearchParams<{ mode?: Mode }>();
   const [mode, setMode] = useState<Mode>(params.mode ?? 'login');
   const [name, setName] = useState('');
@@ -70,29 +72,55 @@ export default function Auth() {
   }
 
   const title = { login: 'تسجيل الدخول', signup: 'إنشاء حساب', forgot: 'أرسل رمز الاستعادة', code: 'غيّر كلمة المرور' }[mode];
+  const heading = { login: 'أهلاً برجوعك', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
+  const sub = { login: 'ادخل لتتواصل وتضيف إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'رح نبعتلك رمز على بريدك', code: 'اكتب الرمز اللي وصلك' }[mode];
+  const password_ = (label: string, value: string, set: (v: string) => void) => (
+    <Input icon="lock-closed-outline" label={label} value={value} onChangeText={set} secureTextEntry={!show} autoCapitalize="none" />
+  );
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        {mode === 'signup' && <Text style={{ color: t.text, fontFamily: font.button, fontSize: 18, textAlign: 'center' }}>{'انضم إلى عائلة PawJo\nوابدأ رحلتك مع الحيوانات الأليفة'}</Text>}
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <Image source={dark ? require('../../assets/mark-on-dark.png') : require('../../assets/mark.png')} style={{ width: 80, height: 84 }} resizeMode="contain" />
+          <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 24, textAlign: 'center' }}>{heading}</Text>
+          <Text style={{ color: t.muted, textAlign: 'center' }}>{sub}</Text>
+        </View>
+        {(mode === 'login' || mode === 'signup') && (
+          <View style={{ flexDirection: 'row', backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 4 }}>
+            {(['login', 'signup'] as const).map((m) => (
+              <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} onPress={() => go(m)}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: mode === m ? t.primary : 'transparent' }}>
+                <Text style={{ color: mode === m ? t.onPrimary : t.muted, fontFamily: font.button }}>{m === 'login' ? 'دخول' : 'حساب جديد'}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {mode === 'signup' && <Input icon="person-outline" label="الاسم الكامل" value={name} onChangeText={setName} autoComplete="name" />}
         <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-        {mode === 'code' && <Input label="الرمز" value={code} onChangeText={setCode} keyboardType="number-pad" />}
-        {mode !== 'forgot' && <Input icon="lock-closed-outline" label={mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور'} value={password} onChangeText={setPassword} secureTextEntry />}
-        {mode === 'signup' && (
-          <>
-            <Input icon="lock-closed-outline" label="تأكيد كلمة المرور" value={confirm} onChangeText={setConfirm} secureTextEntry />
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={t.primary} />
-              <Text style={{ color: t.text, flex: 1 }}>أوافق على الشروط وسياسة الخصوصية</Text>
+        {mode === 'code' && <Input icon="keypad-outline" label="الرمز" value={code} onChangeText={setCode} keyboardType="number-pad" />}
+        {mode !== 'forgot' && password_(mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور', password, setPassword)}
+        {mode === 'signup' && password_('تأكيد كلمة المرور', confirm, setConfirm)}
+        {mode !== 'forgot' && (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Pressable accessibilityRole="button" onPress={() => setShow(!show)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingVertical: 4 }}>
+              <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={18} color={t.muted} />
+              <Text style={{ color: t.muted }}>{show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}</Text>
             </Pressable>
-            <Button title="اقرأ الشروط" kind="link" onPress={() => router.push('/terms')} />
-          </>
+            {mode === 'login' && <Text accessibilityRole="button" onPress={() => go('forgot')} style={{ color: t.primary, fontFamily: font.button, paddingVertical: 4 }}>نسيتها؟</Text>}
+          </View>
+        )}
+        {mode === 'signup' && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Pressable accessibilityRole="checkbox" accessibilityLabel="أوافق على الشروط وسياسة الخصوصية" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)}>
+              <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={26} color={t.primary} />
+            </Pressable>
+            <Text style={{ color: t.text, flex: 1 }}>أوافق على <Text accessibilityRole="link" onPress={() => router.push('/terms')} style={{ color: t.primary, textDecorationLine: 'underline' }}>الشروط وسياسة الخصوصية</Text></Text>
+          </View>
         )}
         <Message error>{error}</Message>
         <Message>{info}</Message>
         <Button title={title} busy={busy} onPress={submit} />
-        {mode === 'login' && <Button title="نسيت كلمة المرور؟" kind="link" onPress={() => go('forgot')} />}
-        <Button title={mode === 'login' ? 'ما عندك حساب؟ أنشئ حساب' : 'رجوع لتسجيل الدخول'} kind="link" onPress={() => go(mode === 'login' ? 'signup' : 'login')} />
+        {(mode === 'forgot' || mode === 'code') && <Button title="رجوع لتسجيل الدخول" kind="link" onPress={() => go('login')} />}
       </ScrollView>
     </KeyboardAvoidingView>
   );
