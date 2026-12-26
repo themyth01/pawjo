@@ -17,8 +17,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="home" options={{ title: 'الرئيسية', headerShown: false, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="pets" options={{ title: 'التبني', tabBarIcon: icon('paw') }} />
       <Tabs.Screen name="add" options={{ title: '', tabBarAccessibilityLabel: 'أضف حيواناً للتبني', tabBarIcon: () => (
-        <View style={{ width: 46, height: 46, borderRadius: 23, marginTop: 14, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="add" size={28} color={t.onPrimary} />
+        <View style={{ width: 46, height: 46, borderRadius: 23, marginTop: 14, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="add" size={28} color={t.onAccent} />
         </View>) }}
         listeners={{ tabPress: (e) => { e.preventDefault(); router.push(session ? '/pets/new' : '/auth?mode=login'); } }} />
       <Tabs.Screen name="messages" options={{ title: 'الرسائل', tabBarIcon: icon('chatbubbles'), tabBarBadge: unread || undefined }} />

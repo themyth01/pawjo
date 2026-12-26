@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, Switch, Text, View } from 'react-native';
+import { CityPicker } from '../lib/cities';
 import { PasswordInput, weakPassword } from '../lib/password';
 import { jordanPhone } from '../lib/phone.mjs';
 import { supabase, useSession } from '../lib/supabase';
-import { Button, Card, Chips, CITIES, getThemeMode, Input, Message, s, setThemeMode, ThemeMode, useTheme } from '../lib/ui';
+import { Button, Card, Chips, getThemeMode, Input, Message, s, setThemeMode, ThemeMode, useTheme } from '../lib/ui';
 
 const MODES: [ThemeMode, string][] = [['system', 'حسب الجهاز'], ['light', 'فاتح'], ['dark', 'داكن']];
 // توثيق الرقم برمز يحتاج مزوّد رسائل SMS مفعّلاً في Supabase
@@ -91,6 +92,8 @@ export default function Settings() {
     if (!confirmDelete) { setConfirmDelete(true); return say('delete', 'سيُحذف حسابك وإعلاناتك ورسائلك نهائياً. اضغط مرة أخرى للتأكيد.', true); }
     const { data } = await supabase.storage.from('pet-photos').list(me!, { limit: 1000 });
     if (data?.length) await supabase.storage.from('pet-photos').remove(data.map((f) => `${me}/${f.name}`));
+    const chat = await supabase.storage.from('chat-media').list(me!, { limit: 1000 });
+    if (chat.data?.length) await supabase.storage.from('chat-media').remove(chat.data.map((f) => `${me}/${f.name}`));
     const { error } = await supabase.rpc('delete_account');
     if (error) return say('delete', 'تعذر حذف الحساب.', true);
     await supabase.auth.signOut({ scope: 'local' });
@@ -99,7 +102,7 @@ export default function Settings() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <Card title="المظهر" icon="contrast">
           <Chips options={MODES.map((m) => m[1])} value={MODES.find((m) => m[0] === mode)![1]} onChange={(label) => { const next = MODES.find((m) => m[1] === label)![0]; setMode(next); setThemeMode(next); }} />
         </Card>
@@ -114,7 +117,7 @@ export default function Settings() {
             <Card title="البيانات الشخصية" icon="person">
               <Input label="اسم المستخدم" value={p.name} onChangeText={(name) => setP({ ...p, name })} maxLength={40} />
               <Chips options={['ذكر', 'أنثى']} value={p.gender} onChange={(gender) => setP({ ...p, gender })} />
-              <Chips options={CITIES} value={p.city} onChange={(city) => setP({ ...p, city })} />
+              <CityPicker allowAll={false} city={p.city} onCity={(city) => setP((o) => ({ ...o, city }))} />
               <Input label="رقم الهاتف (لا يظهر للآخرين)" value={p.phone} onChangeText={(phone) => setP({ ...p, phone })} keyboardType="phone-pad" />
               {msg('profile')}
               <Button title="حفظ البيانات" busy={busy === 'profile'} onPress={saveProfile} />

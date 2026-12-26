@@ -20,7 +20,7 @@ export default function Search() {
   const foundPlaces = has ? places?.filter((p) => matches([p.name, KINDS[p.kind].one, p.city, p.address, ...p.services].join(' '), q)) : [];
   const hints: string[] = suggest(q, CITIES);
   return (
-    <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
       <Input icon="search" label="حيوان، عيادة، محل، خدمة..." value={q} onChangeText={setQ} autoFocus={!params.q} />
       {!!hints.length && <Chips options={hints} value="" onChange={setQ} />}
       <Message error>{error || placesError}</Message>

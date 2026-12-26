@@ -5,13 +5,13 @@ import { ageText } from './age.mjs';
 import { configured, Pet, photoUrl, supabase } from './supabase';
 
 export type Kind = 'clinic' | 'shop' | 'training' | 'service';
-export const KINDS: Record<Kind, { one: string; many: string; icon: 'medkit' | 'storefront' | 'ribbon' | 'cut'; fee: string }> = {
-  clinic: { one: 'عيادة بيطرية', many: 'العيادات', icon: 'medkit', fee: 'الكشفية' },
-  shop: { one: 'محل مستلزمات', many: 'المحلات', icon: 'storefront', fee: 'الأسعار' },
-  training: { one: 'مركز تدريب', many: 'التدريب', icon: 'ribbon', fee: 'الاشتراك' },
-  service: { one: 'خدمات حيوانات', many: 'الخدمات', icon: 'cut', fee: 'الأسعار' },
+export const KINDS: Record<Kind, { one: string; many: string; icon: 'medkit' | 'storefront' | 'ribbon' | 'cut'; fee: string; tone: 'green' | 'sage' | 'terra' | 'sand' }> = {
+  clinic: { one: 'عيادة بيطرية', many: 'العيادات', icon: 'medkit', fee: 'الكشفية', tone: 'green' },
+  shop: { one: 'محل مستلزمات', many: 'المحلات', icon: 'storefront', fee: 'الأسعار', tone: 'sage' },
+  training: { one: 'مركز تدريب', many: 'التدريب', icon: 'ribbon', fee: 'الاشتراك', tone: 'terra' },
+  service: { one: 'خدمات حيوانات', many: 'الخدمات', icon: 'cut', fee: 'الأسعار', tone: 'sand' },
 };
-export type Place = { rating_avg?: number | null; rating_count?: number; photos?: string[]; owner?: string | null; id: string; kind: Kind; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null; lat?: number | null; lng?: number | null };
+export type Place = { area?: string; rating_avg?: number | null; rating_count?: number; photos?: string[]; owner?: string | null; id: string; kind: Kind; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null; lat?: number | null; lng?: number | null };
 
 // وضع المعاينة: أمثلة معلّمة بوضوح، وبتختفي أول ما يتربط Supabase
 const sample = (id: string, name: string, type: string, months: number, sex: string, description: string): Pet => ({

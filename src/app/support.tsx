@@ -30,9 +30,9 @@ export default function Support() {
     setSent(true);
   }
 
-  if (sent) return <ScrollView contentContainerStyle={s.page}><Message>تم استلام رسالتك، وسنراجعها. شكراً لك.</Message><Button title="رجوع" onPress={() => router.back()} /></ScrollView>;
+  if (sent) return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}><Message>تم استلام رسالتك، وسنراجعها. شكراً لك.</Message><Button title="رجوع" onPress={() => router.back()} /></ScrollView>;
   return (
-    <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
       <Message>{aboutAd ? 'ما سبب البلاغ عن المعلن أو الإعلان؟ لا يعلم المعلن بهوية المُبلّغ.' : 'كيف يمكننا مساعدتك؟'}</Message>
       <Chips options={topics} value={topic} onChange={setTopic} />
       <Input label="التفاصيل" value={message} onChangeText={setMessage} multiline maxLength={1000} />

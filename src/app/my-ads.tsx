@@ -17,7 +17,7 @@ export default function MyAds() {
   const [tab, setTab] = useState(TABS[0]);
   const items = session ? all?.filter((p) => p.owner === session.user.id && !!p.archived === (tab === TABS[1])) : [];
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Button title="إضافة إعلان" onPress={() => router.push(session ? '/pets/new' : '/auth?mode=login')} />
       <Chips options={TABS} value={tab} onChange={setTab} />
       <Message error>{error}</Message>

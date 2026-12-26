@@ -48,7 +48,7 @@ export function PetRow({ pet: p, fav, onFav }: { pet: Pet; fav: boolean; onFav: 
           <Text style={{ color: t.muted }}>{`\u200F${p.type} • ${p.sex} • ${p.age}`}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Ionicons name="location" size={13} color={t.muted} />
-            <Text style={{ color: t.muted }}>{p.city}</Text>
+            <Text style={{ color: t.muted }}>{[p.city, p.area].filter(Boolean).join('، ')}</Text>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
             {badges.map((b) => <Text key={b} style={{ color: t.primary, fontSize: 12, backgroundColor: t.bg, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 3 }}>{b}</Text>)}

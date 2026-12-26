@@ -14,7 +14,7 @@ export type Pet = {
   id: string; owner: string; name: string; type: string; age: string; sex: string;
   city: string; description: string; photo_path: string | null; status: string;
   age_months: number | null; healthy: boolean; vaccinated: boolean; neutered: boolean; extra_photos: string[];
-  health_conditions?: string[]; health_notes?: string; archived?: boolean;
+  area?: string; health_conditions?: string[]; health_notes?: string; archived?: boolean;
 };
 
 export const photoUrl = (path: string | null) =>

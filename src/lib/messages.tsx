@@ -5,7 +5,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import { AppState, Linking, Platform } from 'react-native';
 import { configured, supabase, useSession } from './supabase';
 
-export type Msg = { id: string; pet_id: string; sender: string; recipient: string; sender_name: string; body: string; created_at: string; read_at: string | null };
+export type Msg = { id: string; pet_id: string; sender: string; recipient: string; sender_name: string; body: string; created_at: string; read_at: string | null; media?: string | null };
 
 const native = Platform.OS !== 'web';
 let openChat = ''; // المحادثة المفتوحة: ما بنطلع إلها إشعار
@@ -18,7 +18,7 @@ if (native) {
 }
 
 /** قناة أندرويد وإذن الإشعارات. القناة لازم تنعمل قبل طلب الإذن على أندرويد 13+ */
-async function setup() {
+export async function setupNotifications() {
   if (!native) return false;
   await Notifications.setNotificationChannelAsync('meow', { name: 'الرسائل والعروض', importance: Notifications.AndroidImportance.HIGH, sound: 'meow.wav' });
   const { granted } = await Notifications.getPermissionsAsync();
@@ -26,7 +26,8 @@ async function setup() {
 }
 
 async function notify(title: string, body: string, url = '') {
-  if (!(await setup())) return false;
+  // بدون طلب إذن هون: الطلب بشاشة الموافقة أو بزر «تفعيل»
+  if (!native || !(await Notifications.getPermissionsAsync()).granted) return false;
   await Notifications.scheduleNotificationAsync({ content: { title, body, sound: 'meow.wav', data: { url } }, trigger: { channelId: 'meow' } });
   return true;
 }
@@ -66,14 +67,13 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     setMessages([]);
     if (!configured || !me) return;
     reload();
-    setup().catch(() => {});
     // shortcut: الإشعار بيوصل والتطبيق شغّال فقط؛ وهو مسكّر بدها Firebase (FCM) ودالة سيرفر
     const channel = supabase.channel('inbox-' + me)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me}` }, ({ new: row }) => {
         const m = row as Msg;
         add(m);
         const key = `${m.pet_id}|${m.sender}`;
-        if (openChat !== key) notify(m.sender_name || 'رسالة جديدة', m.body, `/chat/${m.pet_id}?with=${m.sender}`);
+        if (openChat !== key) notify(m.sender_name || 'رسالة جديدة', m.body || 'أرسل لك مرفقاً', `/chat/${m.pet_id}?with=${m.sender}`);
       })
       .subscribe();
     const state = AppState.addEventListener('change', (s) => { if (s === 'active') reload(); });

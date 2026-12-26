@@ -7,7 +7,7 @@ import { font, Icon, useTheme } from './ui';
 
 type Ad = { id: string; title: string; subtitle: string; image_url: string; link: string; color?: string; icon?: Icon };
 const HOUSE: Ad[] = [
-  { id: 'adopt', title: 'منزل جديد لصديق مخلص', subtitle: 'تصفّح للتبني', image_url: '', link: '/pets', icon: 'paw' },
+  { id: 'adopt', title: 'منزل جديد لصديق مخلص', subtitle: 'تصفّح للتبني', image_url: '', link: '/pets', color: '#0F5132', icon: 'paw' },
   { id: 'near', title: 'أقرب عيادة بيطرية', subtitle: 'ابحث حسب موقعك', image_url: '', link: '/places?kind=clinic&near=1', color: '#2F6F62', icon: 'location' },
   { id: 'add', title: 'لديك حيوان يحتاج منزلاً؟', subtitle: 'أضف إعلانك مجاناً', image_url: '', link: '/pets/new', color: '#8A4B22', icon: 'add-circle' },
 ];

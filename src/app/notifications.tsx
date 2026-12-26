@@ -12,11 +12,11 @@ export default function Notifications() {
   const { pets } = usePets();
   const items: { id: string; icon: Icon; text: string; url: string }[] = [
     ...messages.filter((m) => m.recipient === me && !m.read_at).reverse()
-      .map((m) => ({ id: m.id, icon: 'chatbubble' as Icon, text: `رسالة من ${m.sender_name || 'مستخدم'}: ${m.body}`, url: `/chat/${m.pet_id}?with=${m.sender}` })),
+      .map((m) => ({ id: m.id, icon: 'chatbubble' as Icon, text: `رسالة من ${m.sender_name || 'مستخدم'}: ${m.body || 'مرفق'}`, url: `/chat/${m.pet_id}?with=${m.sender}` })),
     ...(me ? pets ?? [] : []).filter((p) => p.owner === me).map((p) => ({ id: p.id, icon: 'paw' as Icon, text: `إعلانك «${p.name}»: ${STATUS[p.status]}`, url: `/pets/${p.id}` })),
   ];
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       {!items.length && <Message>لا توجد إشعارات.</Message>}
       {items.map((x) => (
         <Pressable key={x.id} accessibilityRole="button" onPress={() => router.push(x.url as never)}

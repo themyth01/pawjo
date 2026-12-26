@@ -20,8 +20,8 @@ export function SearchBar({ label, value, onChange, active, count, onReset, chil
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable accessibilityLabel="إغلاق" onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: '#0007' }} />
-        <View style={{ maxHeight: '75%', backgroundColor: t.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: bottom + 16, gap: 12 }}>
-          <ScrollView contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
+        <View style={{ maxHeight: '85%', backgroundColor: t.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: bottom + 16, gap: 12 }}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
           <Button title={`عرض ${count} نتيجة`} onPress={() => setOpen(false)} />
           <Button title="مسح الخيارات" kind="link" onPress={onReset} />
         </View>

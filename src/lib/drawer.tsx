@@ -29,7 +29,7 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         <View style={{ width: '78%', maxWidth: 320, backgroundColor: t.bg, paddingTop: top + 16, paddingBottom: bottom + 12, paddingHorizontal: 18, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}>
-          <ScrollView>
+          <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={{ fontFamily: font.heading, fontSize: 22, color: t.primary, paddingBottom: 10 }}>
               {session?.user.user_metadata?.name || 'PawJo'}
             </Text>

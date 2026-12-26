@@ -5,20 +5,23 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, Text, View } from 'react-native';
 import { KINDS as KIND, Kind, Place, usePlaces } from '../../lib/data';
 import { SearchBar, Section } from '../../lib/filters';
+import { CityPicker } from '../../lib/cities';
 import { km } from '../../lib/geo.mjs';
 import { matches } from '../../lib/search.mjs';
-import { Chips, CITIES, font, Message, s, Stars, useTheme } from '../../lib/ui';
+import { Chips, font, Message, s, Stars, useTheme, useTones } from '../../lib/ui';
 
 const TABS: [Kind | '', string][] = [['', 'الكل'], ['clinic', 'عيادات'], ['shop', 'محلات'], ['training', 'تدريب'], ['service', 'خدمات']];
 const SORTS = ['الاسم', 'التقييم: الأعلى أولاً', 'السعر: الأقل أولاً', 'السعر: الأعلى أولاً'];
 
 export default function Places() {
   const t = useTheme();
+  const tones = useTones();
   const params = useLocalSearchParams<{ kind?: Place['kind']; near?: string }>();
   const { places, error } = usePlaces();
   const [kind, setKind] = useState<Kind | ''>('');
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
+  const [area, setArea] = useState('');
   const [sort, setSort] = useState(SORTS[0]);
   useEffect(() => setKind(params.kind && KIND[params.kind] ? params.kind : ''), [params.kind]);
   const [here, setHere] = useState<{ lat: number; lng: number }>();
@@ -46,7 +49,7 @@ export default function Places() {
   };
 
   const shown = places?.filter((p) =>
-    (!kind || p.kind === kind) && (!city || p.city === city) &&
+    (!kind || p.kind === kind) && (!city || p.city === city) && (!area || p.area === area) &&
     matches([p.name, KIND[p.kind].one, p.address, ...p.services].join(' '), q));
   if (sort === SORTS[1]) {
     // الأعلى تقييماً، ثم الأكثر مقيّمين
@@ -57,17 +60,17 @@ export default function Places() {
   } else if (here) shown?.sort((a, b) => (distance(a) === distance(b) ? 0 : distance(a) - distance(b)));
 
   return (
-    <FlatList
+    <FlatList showsVerticalScrollIndicator={false}
       data={shown}
       keyExtractor={(p) => p.id}
       contentContainerStyle={s.page}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: 14 }}>
-          <SearchBar label="ابحث عن اسم أو خدمة" value={q} onChange={setQ} active={[city, sort !== SORTS[0]].filter(Boolean).length} count={shown?.length ?? 0}
-            onReset={() => { setCity(''); setSort(SORTS[0]); }}>
+          <SearchBar label="ابحث عن اسم أو خدمة" value={q} onChange={setQ} active={[city, area, sort !== SORTS[0]].filter(Boolean).length} count={shown?.length ?? 0}
+            onReset={() => { setCity(''); setArea(''); setSort(SORTS[0]); }}>
+            <Section title="المدينة"><CityPicker city={city} area={area} onCity={setCity} onArea={setArea} /></Section>
             <Section title="الترتيب"><Chips options={SORTS} value={sort} onChange={setSort} /></Section>
-            <Section title="المدينة"><Chips options={CITIES} value={city} onChange={setCity} all="كل المدن" /></Section>
           </SearchBar>
           <View style={{ flexDirection: 'row', backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 4 }}>
             {TABS.map(([k, label]) => (
@@ -96,13 +99,13 @@ export default function Places() {
       renderItem={({ item: p }) => (
         <Pressable accessibilityRole="button" onPress={() => router.push(`/places/${p.id}`)}
           style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 20, borderWidth: 1, borderColor: t.line, padding: 14 }}>
-          <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name={KIND[p.kind].icon} size={30} color={t.primary} />
+          <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: tones[KIND[p.kind].tone].bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={KIND[p.kind].icon} size={30} color={tones[KIND[p.kind].tone].fg} />
           </View>
           <View style={{ flex: 1, gap: 3, alignItems: 'flex-start' }}>
             <Text style={{ fontFamily: font.heading, fontSize: 18, color: t.text }}>{p.name}</Text>
             {!!p.rating_count && <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Stars value={Number(p.rating_avg)} /><Text style={{ color: t.muted, fontSize: 12 }}>({p.rating_count})</Text></View>}
-            <Text style={{ color: t.muted }}>{`\u200F${[p.city, p.address].filter(Boolean).join(' • ')}`}</Text>
+            <Text style={{ color: t.muted }}>{`\u200F${[p.city, p.area, p.address].filter(Boolean).join(' • ')}`}</Text>
             {distance(p) !== Infinity && <Text style={{ color: t.muted }}>{`\u200Fيبعد ${distance(p).toFixed(1)} كم`}</Text>}
             {p.price_from != null && <Text style={{ color: t.primary, fontFamily: font.button }}>{`\u200F${KIND[p.kind].fee} من ${p.price_from} د.أ`}</Text>}
           </View>

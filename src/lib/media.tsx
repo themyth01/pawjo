@@ -14,12 +14,12 @@ const Mark = ({ size }: { size: number }) => (
   <Text style={{ color: '#ffffffcc', fontFamily: font.heading, fontSize: size, textShadowColor: '#000a', textShadowRadius: 4 }}>PawJo باوجو</Text>
 );
 
-export function Video({ uri }: { uri: string }) {
+export function Video({ uri, mark = true }: { uri: string; mark?: boolean }) {
   const player = useVideoPlayer(uri);
   return (
     <View>
       <VideoView player={player} nativeControls contentFit="contain" style={{ width: '100%', aspectRatio: 1.2, borderRadius: 24, backgroundColor: '#000' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 12, alignSelf: 'center' }}><Mark size={18} /></View>
+      {mark && <View pointerEvents="none" style={{ position: 'absolute', top: 12, alignSelf: 'center' }}><Mark size={18} /></View>}
     </View>
   );
 }
@@ -46,11 +46,11 @@ export function useWatermark() {
 }
 
 /** يرفع ملفاً لمجلد المستخدم ويرجّع مساره */
-export async function upload(userId: string, uri: string, mime: string, i: number) {
+export async function upload(userId: string, uri: string, mime: string, i: number, bucket = 'pet-photos') {
   const body = await (await fetch(uri)).arrayBuffer();
   const ext = mime === 'video/quicktime' ? 'mov' : mime.split('/')[1];
   const path = `${userId}/${Date.now()}-${i}.${ext}`;
-  const { error } = await supabase.storage.from('pet-photos').upload(path, body, { contentType: mime });
+  const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType: mime });
   if (error) throw error;
   return path;
 }

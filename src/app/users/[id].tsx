@@ -41,7 +41,7 @@ export default function User() {
   if (profile === undefined) return <ActivityIndicator color={t.primary} style={{ marginTop: 40 }} />;
   if (!profile) return <Message>الحساب غير متاح.</Message>;
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <View style={{ alignItems: 'center', gap: 4 }}>
         <Ionicons name="person-circle" size={96} color={t.primary} />
         <Text style={{ fontFamily: font.heading, fontSize: 24, color: t.text }}>{profile.name || 'مستخدم'}</Text>

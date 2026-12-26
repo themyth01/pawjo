@@ -8,6 +8,22 @@ const light = { bg: '#F9F5EB', card: '#FFFFFF', text: '#2D2D2D', muted: '#636360
 const dark: typeof light = { bg: '#000000', card: '#141414', text: '#F5F5F5', muted: '#A8A8A8', primary: '#FFFFFF', onPrimary: '#000000', hero: '#1C1C1C', accent: '#E68A47', onAccent: '#1F1F1F', line: '#2A2A2A', error: '#FF8A80' };
 
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
+
+// درجات من لوحة الهوية لتمييز الأقسام: خلفية، أيقونة، نص
+type Tone = { bg: string; fg: string; text: string };
+const lightTones: Record<'green' | 'sage' | 'terra' | 'sand', Tone> = {
+  green: { bg: '#DCEADF', fg: '#0F5132', text: '#2D2D2D' },
+  sage: { bg: '#E6F0E3', fg: '#4E7F57', text: '#2D2D2D' },
+  terra: { bg: '#FBE5D3', fg: '#B4581C', text: '#2D2D2D' },
+  sand: { bg: '#F1E8D2', fg: '#7A6428', text: '#2D2D2D' },
+};
+const darkTones: typeof lightTones = {
+  green: { bg: '#0E2A1C', fg: '#8FD0A6', text: '#F5F5F5' },
+  sage: { bg: '#1B2A1E', fg: '#A8CFAD', text: '#F5F5F5' },
+  terra: { bg: '#33200F', fg: '#F2A66B', text: '#F5F5F5' },
+  sand: { bg: '#2B2512', fg: '#DCC680', text: '#F5F5F5' },
+};
+export const useTones = () => (useColorScheme() === 'dark' ? darkTones : lightTones);
 export const font = { heading: 'BalooBhaijaan2_700Bold', button: 'BalooBhaijaan2_600SemiBold' };
 export const CITIES = ['عمّان', 'الزرقاء', 'إربد', 'العقبة', 'السلط', 'مادبا', 'الكرك', 'جرش', 'عجلون', 'المفرق', 'معان', 'الطفيلة'];
 export const TYPES = ['قط', 'كلب', 'أرنب', 'طير', 'غير ذلك'];
@@ -91,7 +107,7 @@ export function Card({ title, icon, children }: { title?: string; icon?: Icon; c
     <View style={{ backgroundColor: t.card, borderRadius: 20, borderWidth: 1, borderColor: t.line, padding: 16, gap: 10 }}>
       {!!title && (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          {icon && <Ionicons name={icon} size={20} color={t.primary} />}
+          {icon && <Ionicons name={icon} size={20} color={t.accent} />}
           <Text style={{ fontFamily: font.heading, fontSize: 17, color: t.text }}>{title}</Text>
         </View>
       )}

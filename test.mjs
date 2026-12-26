@@ -29,3 +29,8 @@ assert.ok(matches(petText({ name: 'لولو', type: 'قط', city: 'عمّان', 
 assert.ok(matches('العقبة', 'عقب'));
 assert.ok(!matches('كلب', 'قط'));
 console.log('search OK');
+
+import { AREAS } from './src/lib/areas.mjs';
+assert.equal(Object.keys(AREAS).length, 12);
+assert.ok(AREAS['عمّان'].includes('تلاع العلي'));
+console.log('areas OK');

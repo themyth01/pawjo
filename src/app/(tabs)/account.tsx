@@ -21,7 +21,7 @@ export default function Account() {
   const session = useSession();
   const { unread } = useMessages();
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       {session
         ? <Text style={{ color: t.text, textAlign: 'center', fontFamily: font.heading, fontSize: 19 }}>{session.user.user_metadata?.name || session.user.email}</Text>
         : <Button title="تسجيل الدخول / إنشاء حساب" onPress={() => router.push('/auth?mode=login')} />}

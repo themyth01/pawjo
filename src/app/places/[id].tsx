@@ -73,7 +73,7 @@ export default function PlaceDetails() {
   const line = (text: string) => <Text style={{ color: t.text, fontSize: 16, lineHeight: 26 }}>{`\u200F${text}`}</Text>;
 
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <View style={{ alignItems: 'center', gap: 6, backgroundColor: t.hero, borderRadius: 24, padding: 24 }}>
         <Ionicons name={KINDS[p.kind].icon} size={52} color="#F9F5EB" />
         <Text style={{ fontFamily: font.heading, fontSize: 24, color: '#F9F5EB', textAlign: 'center' }}>{p.name}</Text>

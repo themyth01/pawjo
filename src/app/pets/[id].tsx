@@ -70,7 +70,7 @@ export default function PetDetails() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
         <View>
           {typeof images[photo] === 'string' && isVideo(images[photo] as string)
             ? <Video key={String(images[photo])} uri={images[photo] as string} />
@@ -96,7 +96,7 @@ export default function PetDetails() {
         <Text style={{ fontFamily: font.heading, fontSize: 28, color: t.text }}>{pet.name}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="location" size={15} color={t.muted} />
-          <Text style={{ color: t.muted, fontSize: 16 }}>{`\u200F${pet.age} • ${pet.sex} • ${pet.city}`}</Text>
+          <Text style={{ color: t.muted, fontSize: 16 }}>{`\u200F${pet.age} • ${pet.sex} • ${[pet.city, pet.area].filter(Boolean).join('، ')}`}</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {badges.map((b) => <Text key={b} style={{ color: t.primary, fontFamily: font.button, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6 }}>{b}</Text>)}

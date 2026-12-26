@@ -29,7 +29,7 @@ export default function Messages() {
   const list = [...threads.entries()].sort((a, b) => b[1].last.created_at.localeCompare(a[1].last.created_at));
 
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Message error>{error}</Message>
       {!list.length && <Message>لا توجد رسائل بعد. يمكنك بدء محادثة من صفحة أي إعلان تبنٍّ.</Message>}
       {list.map(([key, x]) => (
@@ -38,7 +38,7 @@ export default function Messages() {
           <Ionicons name="chatbubble-ellipses" size={30} color={t.primary} />
           <View style={{ flex: 1, alignItems: 'flex-start' }}>
             <Text style={{ fontFamily: font.heading, fontSize: 17, color: t.text }}>{[x.name || 'محادثة', pets?.find((p) => p.id === x.last.pet_id)?.name].filter(Boolean).join(' • ')}</Text>
-            <Text numberOfLines={1} style={{ color: t.muted }}>{x.last.body}</Text>
+            <Text numberOfLines={1} style={{ color: t.muted }}>{x.last.body || '📎 مرفق'}</Text>
           </View>
           {!!x.unread && <Text style={{ color: t.onAccent, backgroundColor: t.accent, borderRadius: 11, overflow: 'hidden', minWidth: 22, textAlign: 'center', paddingHorizontal: 6 }}>{x.unread}</Text>}
         </Pressable>

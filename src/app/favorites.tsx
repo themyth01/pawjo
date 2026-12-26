@@ -8,7 +8,7 @@ export default function Favorites() {
   const { favs, toggle } = useFavorites();
   const items = pets?.filter((p) => favs.includes(p.id));
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Message error>{error}</Message>
       {!items && <ActivityIndicator />}
       {items?.length === 0 && <Message>اضغط على رمز القلب في أي إعلان ليظهر هنا.</Message>}

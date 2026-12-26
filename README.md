@@ -10,7 +10,7 @@ GitHub بيبني الـ APK مع كل رفع على main (أو من Actions > B
 ## التشغيل للتجربة على ويندوز
 1. ثبّت Node.js (LTS) من nodejs.org، وتطبيق **Expo Go** على الموبايل.
 2. اعمل مشروع مجاني على supabase.com، وبعدها:
-   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql` ثم `supabase/004_messages_support.sql` ثم `supabase/005_security.sql` ثم `supabase/006_profiles_media.sql`.
+   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql` ثم `supabase/004_messages_support.sql` ثم `supabase/005_security.sql` ثم `supabase/006_profiles_media.sql` ثم `supabase/007_chat_media_areas.sql`.
    - Authentication > Providers > Email: خلّي **Confirm email** شغّال، وأقل طول لكلمة المرور 8 مع أحرف وأرقام.
    - Project Settings > API: انسخ الرابط ومفتاح anon (مش service_role أبداً).
    - Authentication > Email Templates > Reset Password: ضيف `{{ .Token }}` بالرسالة، عشان رمز استعادة كلمة المرور.

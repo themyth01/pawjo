@@ -84,7 +84,7 @@ export default function Auth() {
   const sub = { login: 'سجّل الدخول للتواصل وإضافة إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'سنرسل رمزاً إلى بريدك', code: 'اكتب الرمز المرسل إليك' }[mode];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 2 }}>
           <Image source={dark ? require('../../assets/mark-on-dark.png') : require('../../assets/mark.png')} style={{ width: 80, height: 84 }} resizeMode="contain" />
           <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 24, textAlign: 'center' }}>{heading}</Text>

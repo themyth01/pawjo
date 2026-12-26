@@ -1,18 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Drawer } from '../../lib/drawer';
 import { Banner } from '../../lib/banner';
 import { PetCard } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
 import { useMessages } from '../../lib/messages';
+import { NotifyPrompt } from '../../lib/permissions';
 import { useSession } from '../../lib/supabase';
-import { font, Icon, Input, Message, s, useTheme } from '../../lib/ui';
+import { font, Icon, Input, Message, s, useTheme, useTones } from '../../lib/ui';
 
 export default function Home() {
   const t = useTheme();
+  const tones = useTones();
+  const dark = useColorScheme() === 'dark';
   const { pets, error, load } = usePets();
   const { favs, toggle } = useFavorites();
   const [q, setQ] = useState('');
@@ -28,20 +31,21 @@ export default function Home() {
     { label: 'إعلاناتي', icon: 'megaphone-outline', url: '/my-ads' },
   ];
 
-  const tiles: { title: string; icon: Icon; go: () => void }[] = [
-    { title: 'التبني', icon: 'paw', go: openPets },
-    { title: 'المحلات', icon: 'storefront', go: () => router.navigate({ pathname: '/places', params: { kind: 'shop' } }) },
-    { title: 'العيادات', icon: 'medkit', go: () => router.navigate({ pathname: '/places', params: { kind: 'clinic' } }) },
-    { title: 'التدريب', icon: 'ribbon', go: () => router.navigate({ pathname: '/places', params: { kind: 'training' } }) },
+  const tiles: { title: string; icon: Icon; tone: keyof typeof tones; go: () => void }[] = [
+    { title: 'التبني', icon: 'paw', tone: 'terra', go: openPets },
+    { title: 'المحلات', icon: 'storefront', tone: 'sage', go: () => router.navigate({ pathname: '/places', params: { kind: 'shop' } }) },
+    { title: 'العيادات', icon: 'medkit', tone: 'green', go: () => router.navigate({ pathname: '/places', params: { kind: 'clinic' } }) },
+    { title: 'التدريب', icon: 'ribbon', tone: 'sand', go: () => router.navigate({ pathname: '/places', params: { kind: 'training' } }) },
   ];
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-      <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable accessibilityRole="button" accessibilityLabel="القائمة" onPress={() => setMenu(true)} hitSlop={8}>
             <Ionicons name="menu" size={32} color={t.primary} />
           </Pressable>
+          <Image source={dark ? require('../../../assets/mark-on-dark.png') : require('../../../assets/mark.png')} resizeMode="contain" style={{ width: 38, height: 40 }} accessibilityLabel="PawJo" />
           <View style={{ flexDirection: 'row', gap: 16 }}>
             {actions.map((x) => (
               <Pressable key={x.url} accessibilityRole="button" accessibilityLabel={x.badge ? `${x.label}، ${x.badge} جديد` : x.label} onPress={() => router.push(x.url)} hitSlop={8}>
@@ -52,22 +56,23 @@ export default function Home() {
           </View>
         </View>
         <Input icon="search" label="ابحث في التطبيق..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={search} />
+        <NotifyPrompt />
         <Banner loggedIn={!!session} />
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {tiles.map((x) => (
             <Pressable key={x.title} accessibilityRole="button" onPress={x.go}
-              style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 18, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-              <Ionicons name={x.icon} size={26} color={t.primary} />
-              <Text style={{ color: t.text, fontFamily: font.button }}>{x.title}</Text>
+              style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 18, backgroundColor: tones[x.tone].bg }}>
+              <Ionicons name={x.icon} size={28} color={tones[x.tone].fg} />
+              <Text style={{ color: tones[x.tone].text, fontFamily: font.button }}>{x.title}</Text>
             </Pressable>
           ))}
         </View>
 
         <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: '/places', params: { kind: '', near: '1' } })}
-          style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: t.primary }}>
-          <Ionicons name="navigate" size={20} color={t.primary} />
-          <Text style={{ color: t.primary, fontFamily: font.button, fontSize: 16 }}>العيادات والمحلات القريبة مني</Text>
+          style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: 18, backgroundColor: t.hero }}>
+          <Ionicons name="navigate" size={20} color={t.accent} />
+          <Text style={{ color: '#F9F5EB', fontFamily: font.button, fontSize: 16 }}>العيادات والمحلات القريبة مني</Text>
         </Pressable>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

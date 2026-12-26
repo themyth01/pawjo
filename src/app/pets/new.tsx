@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { CityPicker } from '../../lib/cities';
 import { ageText } from '../../lib/age.mjs';
 import { MAX_BYTES, upload, useWatermark } from '../../lib/media';
 import { jordanPhone } from '../../lib/phone.mjs';
@@ -19,7 +20,7 @@ export default function NewPet() {
   const t = useTheme();
   const session = useSession();
   const { stamp, stage } = useWatermark();
-  const [f, setF] = useState({ name: '', type: TYPES[0], age: '', unit: 'شهر', sex: 'ذكر', city: CITIES[0], description: '', notes: '', phone: '' });
+  const [f, setF] = useState({ name: '', type: TYPES[0], age: '', unit: 'شهر', sex: 'ذكر', city: CITIES[0], area: '', description: '', notes: '', phone: '' });
   const [health, setHealth] = useState<string[]>([]);
   const [conditions, setConditions] = useState<string[]>([]);
   const [media, setMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
@@ -60,7 +61,7 @@ export default function NewPet() {
         p_name: f.name.trim(), p_type: f.type, p_age: ageText(months), p_age_months: months, p_sex: f.sex, p_city: f.city,
         p_description: f.description.trim(), p_photo_path: paths[0], p_phone: phone, p_extra_photos: paths.slice(1),
         p_healthy: health.includes(HEALTH[0]), p_vaccinated: health.includes(HEALTH[1]), p_neutered: health.includes(HEALTH[2]),
-        p_conditions: conditions, p_notes: f.notes.trim(),
+        p_conditions: conditions, p_notes: f.notes.trim(), p_area: f.area,
       });
       if (error) throw error;
       router.back();
@@ -75,7 +76,7 @@ export default function NewPet() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {stage}
-      <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: t.bg }} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <Card title="الصور والفيديو" icon="images">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {media.map((a) => (
@@ -107,7 +108,7 @@ export default function NewPet() {
           <Input label="تفاصيل صحية إضافية (اختياري)" value={f.notes} onChangeText={set('notes')} maxLength={300} multiline />
         </Card>
         <Card title="الموقع والتواصل" icon="call">
-          <Chips options={CITIES} value={f.city} onChange={set('city')} />
+          <CityPicker allowAll={false} city={f.city} area={f.area} onCity={set('city')} onArea={set('area')} />
           <Input label="رقم الواتساب (لا يظهر للزوار)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
         </Card>
         <Message>يُراجع الإعلان قبل نشره. بيع الحيوانات ممنوع.</Message>
