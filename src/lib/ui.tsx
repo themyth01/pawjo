@@ -1,15 +1,24 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { ComponentProps, ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Appearance, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
 
-// ألوان لوحة الهوية. التراكوتا للتمييز فقط، والنص فوقها فحمي (التباين)
-const light = { bg: '#F9F5EB', card: '#FFFFFF', text: '#2D2D2D', muted: '#636360', primary: '#0F5132', onPrimary: '#F9F5EB', accent: '#E68A47', onAccent: '#2D2D2D', sage: '#7CA982', line: '#E5DDCB', error: '#B3261E' };
-const dark: typeof light = { bg: '#121A16', card: '#1C2721', text: '#F4F0E6', muted: '#AEB8B1', primary: '#9CCBA6', onPrimary: '#0C2A1B', accent: '#E68A47', onAccent: '#1F1F1F', sage: '#7CA982', line: '#2E3D34', error: '#FF8A80' };
+// الفاتح بألوان الهوية، والداكن أسود. التراكوتا للتمييز فقط والنص فوقها فحمي (التباين)
+const light = { bg: '#F9F5EB', card: '#FFFFFF', text: '#2D2D2D', muted: '#636360', primary: '#0F5132', onPrimary: '#F9F5EB', hero: '#0F5132', accent: '#E68A47', onAccent: '#2D2D2D', line: '#E5DDCB', error: '#B3261E' };
+const dark: typeof light = { bg: '#000000', card: '#141414', text: '#F5F5F5', muted: '#A8A8A8', primary: '#FFFFFF', onPrimary: '#000000', hero: '#1C1C1C', accent: '#E68A47', onAccent: '#1F1F1F', line: '#2A2A2A', error: '#FF8A80' };
 
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
 export const font = { heading: 'BalooBhaijaan2_700Bold', button: 'BalooBhaijaan2_600SemiBold' };
 export const CITIES = ['عمّان', 'الزرقاء', 'إربد', 'العقبة', 'السلط', 'مادبا', 'الكرك', 'جرش', 'عجلون', 'المفرق', 'معان', 'الطفيلة'];
 export const TYPES = ['قط', 'كلب', 'أرنب', 'طير', 'غير ذلك'];
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+function apply(mode: ThemeMode) {
+  if (Platform.OS !== 'web') Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+}
+export function setThemeMode(mode: ThemeMode) { apply(mode); AsyncStorage.setItem('theme', mode); }
+export const getThemeMode = async () => ((await AsyncStorage.getItem('theme')) ?? 'system') as ThemeMode;
+getThemeMode().then(apply);
 
 export function Button({ title, onPress, kind = 'primary', busy, style }: { title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'link'; busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
@@ -17,7 +26,7 @@ export function Button({ title, onPress, kind = 'primary', busy, style }: { titl
   const fg = kind === 'primary' ? t.onPrimary : t.primary;
   return (
     <Pressable accessibilityRole="button" disabled={busy} onPress={onPress}
-      style={({ pressed }) => [s.btn, { backgroundColor: bg, borderColor: kind === 'link' ? 'transparent' : t.primary, opacity: pressed || busy ? 0.7 : 1 }, style]}>
+      style={({ pressed }) => [s.btn, { backgroundColor: bg, borderColor: kind === 'link' ? 'transparent' : t.primary, opacity: pressed || busy ? 0.7 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
       {busy ? <ActivityIndicator color={fg} /> : <Text style={{ color: fg, fontFamily: font.button, fontSize: 17 }}>{title}</Text>}
     </Pressable>
   );
@@ -25,7 +34,7 @@ export function Button({ title, onPress, kind = 'primary', busy, style }: { titl
 
 export type Icon = ComponentProps<typeof Ionicons>['name'];
 
-export function Input({ label, icon, ...p }: TextInputProps & { label: string; icon?: Icon }) {
+export function Input({ label, icon, right, ...p }: TextInputProps & { label: string; icon?: Icon; right?: ReactNode }) {
   const t = useTheme();
   return (
     <View style={{ gap: 4 }}>
@@ -34,21 +43,59 @@ export function Input({ label, icon, ...p }: TextInputProps & { label: string; i
         {icon && <Ionicons name={icon} size={20} color={t.primary} />}
         <TextInput accessibilityLabel={label} placeholder={icon ? label : undefined} placeholderTextColor={t.muted} {...p}
           style={[s.input, { color: t.text }, p.multiline && { minHeight: 90, textAlignVertical: 'top' }]} />
+        {right}
       </View>
     </View>
   );
 }
 
-export function Chips({ options, value, onChange, all }: { options: string[]; value: string; onChange: (v: string) => void; all?: string }) {
+export function IconButton({ icon, label, onPress }: { icon: Icon; label: string; onPress: () => void }) {
+  const t = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={{ padding: 4 }}><Ionicons name={icon} size={20} color={t.muted} /></Pressable>;
+}
+
+/** اختيار واحد (value نص) أو متعدد (value قائمة) */
+export function Chips({ options, value, onChange, all }: { options: string[]; value: string | string[]; onChange: (v: string) => void; all?: string }) {
   const t = useTheme();
   return (
     <View style={s.chips}>
-      {(all ? ['', ...options] : options).map((o) => (
-        <Pressable key={o} accessibilityRole="button" accessibilityState={{ selected: value === o }} onPress={() => onChange(o)}
-          style={[s.chip, { borderColor: value === o ? t.primary : t.line, backgroundColor: value === o ? t.primary : t.card }]}>
-          <Text style={{ color: value === o ? t.onPrimary : t.text }}>{o || all}</Text>
+      {(all ? ['', ...options] : options).map((o) => {
+        const on = Array.isArray(value) ? value.includes(o) : value === o;
+        return (
+          <Pressable key={o} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onChange(o)}
+            style={[s.chip, { borderColor: on ? t.primary : t.line, backgroundColor: on ? t.primary : t.card }]}>
+            <Text style={{ color: on ? t.onPrimary : t.text }}>{o || all}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** نجوم التقييم: للعرض، أو للاختيار إذا وُجد onPick */
+export function Stars({ value, onPick }: { value: number; onPick?: (n: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: onPick ? 8 : 2 }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Pressable key={n} disabled={!onPick} accessibilityRole={onPick ? 'button' : 'image'} accessibilityLabel={`${n} من 5`} onPress={() => onPick?.(n)}>
+          <Ionicons name={value >= n ? 'star' : value >= n - 0.5 ? 'star-half' : 'star-outline'} size={onPick ? 32 : 15} color="#E8A317" />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+export function Card({ title, icon, children }: { title?: string; icon?: Icon; children: ReactNode }) {
+  const t = useTheme();
+  return (
+    <View style={{ backgroundColor: t.card, borderRadius: 20, borderWidth: 1, borderColor: t.line, padding: 16, gap: 10 }}>
+      {!!title && (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          {icon && <Ionicons name={icon} size={20} color={t.primary} />}
+          <Text style={{ fontFamily: font.heading, fontSize: 17, color: t.text }}>{title}</Text>
+        </View>
+      )}
+      {children}
     </View>
   );
 }

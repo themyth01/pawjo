@@ -2,15 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, useColorScheme, View } from 'react-native';
+import { PasswordInput, weakPassword } from '../lib/password';
+import { jordanPhone } from '../lib/phone.mjs';
 import { configured, supabase } from '../lib/supabase';
-import { Button, font, Input, Message, s, useTheme } from '../lib/ui';
+import { Button, Chips, font, Input, Message, s, useTheme } from '../lib/ui';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'code';
 
 export default function Auth() {
   const t = useTheme();
   const dark = useColorScheme() === 'dark';
-  const [show, setShow] = useState(false);
+  const [gender, setGender] = useState('');
+  const [phone, setPhone] = useState('');
   const params = useLocalSearchParams<{ mode?: Mode }>();
   const [mode, setMode] = useState<Mode>(params.mode ?? 'login');
   const [name, setName] = useState('');
@@ -27,21 +30,23 @@ export default function Auth() {
   const done = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   function invalid() {
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'اكتب بريد إلكتروني صحيح.';
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'يرجى كتابة بريد إلكتروني صحيح.';
     if (mode === 'forgot') return '';
-    if (password.length < 8) return 'كلمة المرور 8 خانات على الأقل.';
-    if (mode !== 'login' && !(/\d/.test(password) && /[^\d\s]/.test(password))) return 'خلّي كلمة المرور فيها أحرف وأرقام.';
+    if (mode === 'login') return password ? '' : 'اكتب كلمة المرور.';
+    if (weakPassword(password)) return weakPassword(password);
     if (mode === 'signup') {
-      if (!name.trim()) return 'اكتب اسمك.';
-      if (password !== confirm) return 'كلمتا المرور مش متطابقتين.';
-      if (!agreed) return 'لازم توافق على الشروط وسياسة الخصوصية.';
+      if (!name.trim()) return 'الاسم مطلوب.';
+      if (!gender) return 'اختر الجنس.';
+      if (!jordanPhone(phone)) return 'يرجى كتابة رقم هاتف أردني صحيح، مثل 07XXXXXXXX';
+      if (password !== confirm) return 'كلمتا المرور غير متطابقتين.';
+      if (!agreed) return 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية.';
     }
-    if (mode === 'code' && !code.trim()) return 'اكتب الرمز اللي وصلك.';
+    if (mode === 'code' && !code.trim()) return 'يرجى كتابة الرمز المرسل إليك.';
     return '';
   }
 
   async function submit() {
-    if (!configured) return setError('نسخة معاينة: التطبيق لسا مش مربوط بقاعدة البيانات.');
+    if (!configured) return setError('نسخة معاينة: التطبيق غير مرتبط بقاعدة البيانات بعد.');
     const bad = invalid();
     if (bad) return setError(bad);
     setBusy(true); setError(''); setInfo('');
@@ -49,22 +54,24 @@ export default function Auth() {
     try {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
-        if (error) return setError('ما قدرنا ندخلك. تأكد من البريد وكلمة المرور، وإنك أكدت بريدك.');
+        if (error) return setError('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور، ومن تأكيد بريدك.');
+        await supabase.auth.signOut({ scope: 'others' }); // جهاز واحد لكل حساب
         done();
       } else if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email: mail, password, options: { data: { name: name.trim() } } });
-        if (error) return setError('ما انعمل الحساب. جرّب كمان مرة.');
+        const { data, error } = await supabase.auth.signUp({ email: mail, password, options: { data: { name: name.trim(), gender, phone: jordanPhone(phone) } } });
+        if (error) return setError('تعذر إنشاء الحساب. قد يكون رقم الهاتف أو البريد مستخدماً.');
         if (data.session) return done();
-        go('login'); setInfo('بعتنالك رسالة تأكيد على بريدك. أكّده وبعدين سجّل دخول.');
+        go('login'); setInfo('أرسلنا رسالة تأكيد إلى بريدك. أكّده ثم سجّل الدخول.');
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(mail);
-        if (error) return setError('ما قدرنا نبعت الرمز. جرّب بعد شوي.');
-        go('code'); setInfo('إذا البريد مسجّل، رح يوصلك رمز.');
+        if (error) return setError('تعذر إرسال الرمز. حاول لاحقاً.');
+        go('code'); setInfo('إذا كان البريد مسجّلاً فسيصلك رمز.');
       } else {
         const v = await supabase.auth.verifyOtp({ email: mail, token: code.trim(), type: 'recovery' });
-        if (v.error) return setError('الرمز غلط أو انتهت صلاحيته.');
+        if (v.error) return setError('الرمز غير صحيح أو انتهت صلاحيته.');
         const u = await supabase.auth.updateUser({ password });
-        if (u.error) return setError('ما تغيّرت كلمة المرور. جرّب كلمة مختلفة.');
+        if (u.error) return setError('تعذر تغيير كلمة المرور. جرّب كلمة مختلفة.');
+        await supabase.auth.signOut({ scope: 'others' });
         done();
       }
     } finally {
@@ -73,11 +80,8 @@ export default function Auth() {
   }
 
   const title = { login: 'تسجيل الدخول', signup: 'إنشاء حساب', forgot: 'أرسل رمز الاستعادة', code: 'غيّر كلمة المرور' }[mode];
-  const heading = { login: 'أهلاً برجوعك', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
-  const sub = { login: 'ادخل لتتواصل وتضيف إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'رح نبعتلك رمز على بريدك', code: 'اكتب الرمز اللي وصلك' }[mode];
-  const password_ = (label: string, value: string, set: (v: string) => void) => (
-    <Input icon="lock-closed-outline" label={label} value={value} onChangeText={set} secureTextEntry={!show} autoCapitalize="none" />
-  );
+  const heading = { login: 'أهلاً بعودتك', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
+  const sub = { login: 'سجّل الدخول للتواصل وإضافة إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'سنرسل رمزاً إلى بريدك', code: 'اكتب الرمز المرسل إليك' }[mode];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
@@ -97,25 +101,19 @@ export default function Auth() {
           </View>
         )}
         {mode === 'signup' && <Input icon="person-outline" label="الاسم الكامل" value={name} onChangeText={setName} autoComplete="name" />}
+        {mode === 'signup' && <Input icon="call-outline" label="رقم الهاتف (07XXXXXXXX)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />}
+        {mode === 'signup' && <Chips options={['ذكر', 'أنثى']} value={gender} onChange={setGender} />}
         <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         {mode === 'code' && <Input icon="keypad-outline" label="الرمز" value={code} onChangeText={setCode} keyboardType="number-pad" />}
-        {mode !== 'forgot' && password_(mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور', password, setPassword)}
-        {mode === 'signup' && password_('تأكيد كلمة المرور', confirm, setConfirm)}
-        {mode !== 'forgot' && (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Pressable accessibilityRole="button" onPress={() => setShow(!show)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingVertical: 4 }}>
-              <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={18} color={t.muted} />
-              <Text style={{ color: t.muted }}>{show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}</Text>
-            </Pressable>
-            {mode === 'login' && <Text accessibilityRole="button" onPress={() => go('forgot')} style={{ color: t.primary, fontFamily: font.button, paddingVertical: 4 }}>نسيتها؟</Text>}
-          </View>
-        )}
+        {mode !== 'forgot' && <PasswordInput label={mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور'} value={password} onChange={setPassword} />}
+        {mode === 'signup' && <PasswordInput label="تأكيد كلمة المرور" value={confirm} onChange={setConfirm} />}
+        {mode === 'login' && <Text accessibilityRole="button" onPress={() => go('forgot')} style={{ color: t.primary, fontFamily: font.button, paddingVertical: 4 }}>هل نسيت كلمة المرور؟</Text>}
         {mode === 'signup' && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable accessibilityRole="checkbox" accessibilityLabel="أوافق على الشروط وسياسة الخصوصية" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)}>
+            <Pressable accessibilityRole="checkbox" accessibilityLabel="أوافق على شروط الاستخدام وسياسة الخصوصية" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)}>
               <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={26} color={t.primary} />
             </Pressable>
-            <Text style={{ color: t.text, flex: 1 }}>أوافق على <Text accessibilityRole="link" onPress={() => router.push('/terms')} style={{ color: t.primary, textDecorationLine: 'underline' }}>الشروط وسياسة الخصوصية</Text></Text>
+            <Text style={{ color: t.text, flex: 1 }}>أوافق على <Text accessibilityRole="link" onPress={() => router.push('/terms')} style={{ color: t.primary, textDecorationLine: 'underline' }}>شروط الاستخدام</Text> و<Text accessibilityRole="link" onPress={() => router.push('/privacy')} style={{ color: t.primary, textDecorationLine: 'underline' }}>سياسة الخصوصية</Text></Text>
           </View>
         )}
         <Message error>{error}</Message>

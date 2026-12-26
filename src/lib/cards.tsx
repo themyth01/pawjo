@@ -26,7 +26,7 @@ export function PetCard({ pet: p, fav, onFav, small }: { pet: Pet; fav: boolean;
         <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? '#D93A2B' : '#0F5132'} />
       </Pressable>
       {!small && (
-        <View pointerEvents="none" style={{ position: 'absolute', top: 150, left: 10, backgroundColor: '#0F5132', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 150, left: 10, backgroundColor: t.hero, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5 }}>
           <Text style={{ color: '#F9F5EB', fontFamily: font.button }}>{badge}</Text>
         </View>
       )}

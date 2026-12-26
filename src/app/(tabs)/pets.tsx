@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Tex
 import { PetRow } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
 import { SearchBar, Section } from '../../lib/filters';
+import { matches, petText } from '../../lib/search.mjs';
 import { Chips, CITIES, font, Message, s, useTheme } from '../../lib/ui';
 
 const CATEGORIES: [string, string, ComponentProps<typeof MaterialCommunityIcons>['name']][] = [
@@ -34,7 +35,7 @@ export default function Pets() {
     (!type || p.type === type) && (!city || p.city === city) && (!sex || p.sex === sex) &&
     (!range || (p.age_months != null && p.age_months >= range[0] && p.age_months <= range[1])) &&
     (!health || (health === HEALTH[0] ? p.vaccinated : p.neutered)) &&
-    (p.name + ' ' + p.description).includes(q.trim()));
+    matches(petText(p), q));
   if (sort !== SORTS[0]) {
     const dir = sort === SORTS[1] ? 1 : -1;
     // الإعلانات بدون عمر رقمي بآخر القائمة
@@ -73,7 +74,7 @@ export default function Pets() {
           <Message error>{error}</Message>
         </View>
       }
-      ListEmptyComponent={shown ? <Message>{pets?.length ? 'ما في نتائج. جرّب تمسح الخيارات.' : 'ما في إعلانات لسا. كن أول من يضيف.'}</Message> : <ActivityIndicator color={t.primary} />}
+      ListEmptyComponent={shown ? <Message>{pets?.length ? 'لا توجد نتائج. جرّب مسح خيارات الفرز.' : 'لا توجد إعلانات بعد. كن أول من يضيف إعلاناً.'}</Message> : <ActivityIndicator color={t.primary} />}
       renderItem={({ item: p }) => <PetRow pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />}
     />
   );

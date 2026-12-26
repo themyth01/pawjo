@@ -11,7 +11,7 @@ export default function Favorites() {
     <ScrollView contentContainerStyle={s.page}>
       <Message error>{error}</Message>
       {!items && <ActivityIndicator />}
-      {items?.length === 0 && <Message>اضغط على القلب بأي إعلان ليظهر هون.</Message>}
+      {items?.length === 0 && <Message>اضغط على رمز القلب في أي إعلان ليظهر هنا.</Message>}
       {items?.map((p) => <PetRow key={p.id} pet={p} fav onFav={() => toggle(p.id)} />)}
     </ScrollView>
   );

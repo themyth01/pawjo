@@ -7,9 +7,9 @@ import { font, Icon, useTheme } from './ui';
 
 type Ad = { id: string; title: string; subtitle: string; image_url: string; link: string; color?: string; icon?: Icon };
 const HOUSE: Ad[] = [
-  { id: 'adopt', title: 'منزل جديد لصديق مخلص', subtitle: 'تصفّح للتبني', image_url: '', link: '/pets', color: '#0F5132', icon: 'paw' },
-  { id: 'near', title: 'أقرب عيادة بيطرية', subtitle: 'دوّر حسب موقعك', image_url: '', link: '/places?kind=clinic&near=1', color: '#2F6F62', icon: 'location' },
-  { id: 'add', title: 'عندك حيوان بدّه بيت؟', subtitle: 'أضف إعلانك مجاناً', image_url: '', link: '/pets/new', color: '#8A4B22', icon: 'add-circle' },
+  { id: 'adopt', title: 'منزل جديد لصديق مخلص', subtitle: 'تصفّح للتبني', image_url: '', link: '/pets', icon: 'paw' },
+  { id: 'near', title: 'أقرب عيادة بيطرية', subtitle: 'ابحث حسب موقعك', image_url: '', link: '/places?kind=clinic&near=1', color: '#2F6F62', icon: 'location' },
+  { id: 'add', title: 'لديك حيوان يحتاج منزلاً؟', subtitle: 'أضف إعلانك مجاناً', image_url: '', link: '/pets/new', color: '#8A4B22', icon: 'add-circle' },
 ];
 
 /** شريط الإعلانات: من جدول ads، وإذا فاضي بيعرض إعلانات التطبيق نفسه */
@@ -44,7 +44,7 @@ export function Banner({ loggedIn }: { loggedIn: boolean }) {
   return (
     <View style={{ gap: 6 }} {...swipe.panHandlers}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${a.title}. ${a.subtitle}`} onPress={() => open(a.link)}
-        style={{ height: 140, borderRadius: 22, overflow: 'hidden', backgroundColor: a.color ?? '#0F5132', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 10 }}>
+        style={{ height: 140, borderRadius: 22, overflow: 'hidden', backgroundColor: a.color ?? t.hero, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 10 }}>
         {!!a.image_url && <Image source={{ uri: a.image_url }} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} resizeMode="cover" />}
         <View style={{ flex: 1, gap: 10, alignItems: 'flex-start' }}>
           <Text numberOfLines={2} style={{ color: '#fff', fontFamily: font.heading, fontSize: 21 }}>{a.title}</Text>

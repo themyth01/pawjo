@@ -52,7 +52,7 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     if (!configured || !me) return;
     // shortcut: آخر 500 رسالة بالذاكرة؛ لما يكثروا بدها صفحات لكل محادثة
     const { data, error } = await supabase.from('messages').select('*').order('created_at', { ascending: false }).limit(500);
-    setError(error ? 'ما قدرنا نحمّل الرسائل.' : '');
+    setError(error ? 'تعذر تحميل الرسائل.' : '');
     if (data) setMessages((data as Msg[]).reverse());
   }, [me]);
 

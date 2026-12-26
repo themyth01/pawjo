@@ -12,6 +12,7 @@ jobs:
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_PHONE_OTP: ${{ vars.EXPO_PUBLIC_PHONE_OTP }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

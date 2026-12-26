@@ -30,7 +30,7 @@ export default function Chat() {
     setBusy(true); setError('');
     const { data, error } = await supabase.from('messages').insert({ pet_id: id, recipient: other, body }).select().single();
     setBusy(false);
-    if (error) return setError(error.message.includes('rate_limit') ? 'بتبعت بسرعة كتير، استنى دقيقة.' : 'ما انبعتت الرسالة. تأكد من الإنترنت وإنه الإعلان لسا موجود.');
+    if (error) return setError(error.message.includes('rate_limit') ? 'تم إرسال رسائل كثيرة. يرجى الانتظار دقيقة.' : 'تعذر إرسال الرسالة. تحقق من الاتصال ومن أن الإعلان ما زال متاحاً.');
     add(data as Msg);
     setText('');
   }
@@ -40,9 +40,10 @@ export default function Chat() {
       <ScrollView ref={scroll} contentContainerStyle={[s.page, { gap: 8 }]} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text accessibilityRole="link" onPress={() => router.push(`/pets/${id}`)} style={{ color: t.primary }}>عرض الإعلان</Text>
-          <Text accessibilityRole="link" onPress={() => router.push(`/support?pet=${id}`)} style={{ color: t.error }}>إبلاغ</Text>
+          <Text accessibilityRole="link" onPress={() => router.push(`/support?pet=${id}&user=${other}`)} style={{ color: t.error }}>إبلاغ</Text>
+          <Text accessibilityRole="link" onPress={() => router.push(`/users/${other}`)} style={{ color: t.primary }}>الملف الشخصي</Text>
         </View>
-        {!thread.length && <Message>اكتب أول رسالة. لا تبعت مصاري أو معلومات حساسة.</Message>}
+        {!thread.length && <Message>اكتب رسالتك الأولى. لا ترسل أموالاً أو معلومات حساسة.</Message>}
         {thread.map((m) => (
           <View key={m.id} style={{ alignSelf: m.sender === me ? 'flex-start' : 'flex-end', maxWidth: '82%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: m.sender === me ? t.primary : t.card, borderWidth: 1, borderColor: m.sender === me ? t.primary : t.line }}>
             <Text style={{ color: m.sender === me ? t.onPrimary : t.text, fontSize: 16 }}>{m.body}</Text>

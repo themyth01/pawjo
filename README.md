@@ -10,7 +10,7 @@ GitHub بيبني الـ APK مع كل رفع على main (أو من Actions > B
 ## التشغيل للتجربة على ويندوز
 1. ثبّت Node.js (LTS) من nodejs.org، وتطبيق **Expo Go** على الموبايل.
 2. اعمل مشروع مجاني على supabase.com، وبعدها:
-   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql` ثم `supabase/004_messages_support.sql` ثم `supabase/005_security.sql`.
+   - SQL Editor: الصق محتوى `supabase/schema.sql` وشغّله مرة وحدة، وبعده `supabase/002_design.sql` ثم `supabase/003_filters_places.sql` ثم `supabase/004_messages_support.sql` ثم `supabase/005_security.sql` ثم `supabase/006_profiles_media.sql`.
    - Authentication > Providers > Email: خلّي **Confirm email** شغّال، وأقل طول لكلمة المرور 8 مع أحرف وأرقام.
    - Project Settings > API: انسخ الرابط ومفتاح anon (مش service_role أبداً).
    - Authentication > Email Templates > Reset Password: ضيف `{{ .Token }}` بالرسالة، عشان رمز استعادة كلمة المرور.
@@ -46,3 +46,9 @@ Supabase > Table Editor > pets: غيّر `status` من `pending` إلى `approve
 المحلات والعيادات بتنضاف من Table Editor > places.
 بيانات المكان: `about` النبذة، `services` الخدمات، `hours` الدوام، `price_from` السعر، `maps_url` رابط خرائط، `lat` و`lng` للترتيب حسب القرب (من خرائط Google: كبسة طويلة على المكان وانسخ الرقمين).
 البلاغات ورسائل الدعم بتوصل على جدول `reports`. إعلانات الشريط من جدول `ads` (`title`, `subtitle`, `image_url`, `link`، و`notify` = true ليطلع إشعار عرض لمن يفتح التطبيق).
+
+## ملاحظات النسخة الحالية
+- أصحاب المحلات يضيفون صوراً إذا وضعت معرّف حسابهم في عمود `places.owner`. أنواع الأماكن: `clinic`, `shop`, `training`, `service`.
+- توثيق الهاتف برمز SMS: فعّل Phone provider في Supabase (خدمة رسائل مدفوعة) وأضف متغير `EXPO_PUBLIC_PHONE_OTP=1`.
+- علامة الفيديو المائية تظهر داخل المشغّل فقط، وعلامة الصور مطبوعة في الملف.
+- قبل النشر: محامٍ يراجع الشروط والخصوصية، وأضف اسم الجهة المسؤولة وبريد التواصل.

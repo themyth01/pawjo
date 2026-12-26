@@ -21,3 +21,11 @@ assert.equal(km(amman, amman), 0);
 assert.ok(Math.abs(km(amman, irbid) - 67) < 2);
 assert.ok(norm('قِطَّة أليفة').includes(norm('قطه اليفه')));
 console.log('geo OK');
+
+import { matches, petText, suggest } from './src/lib/search.mjs';
+assert.ok(suggest('ق').includes('قطط'));
+assert.deepEqual(suggest(''), []);
+assert.ok(matches(petText({ name: 'لولو', type: 'قط', city: 'عمّان', sex: 'أنثى', description: '' }), 'قطط عمان'));
+assert.ok(matches('العقبة', 'عقب'));
+assert.ok(!matches('كلب', 'قط'));
+console.log('search OK');

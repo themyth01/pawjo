@@ -43,7 +43,7 @@
           "backgroundColor": "#F9F5EB",
           "dark": {
             "image": "./assets/mark-on-dark.png",
-            "backgroundColor": "#121A16"
+            "backgroundColor": "#000000"
           }
         }
       ],
@@ -68,7 +68,8 @@
           ],
           "color": "#0F5132"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "scheme": "pawjo"
   }

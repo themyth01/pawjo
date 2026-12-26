@@ -32,6 +32,7 @@ export default function Home() {
     { title: 'التبني', icon: 'paw', go: openPets },
     { title: 'المحلات', icon: 'storefront', go: () => router.navigate({ pathname: '/places', params: { kind: 'shop' } }) },
     { title: 'العيادات', icon: 'medkit', go: () => router.navigate({ pathname: '/places', params: { kind: 'clinic' } }) },
+    { title: 'التدريب', icon: 'ribbon', go: () => router.navigate({ pathname: '/places', params: { kind: 'training' } }) },
   ];
 
   return (
@@ -50,7 +51,7 @@ export default function Home() {
             ))}
           </View>
         </View>
-        <Input icon="search" label="ابحث عن أي إشي..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={search} />
+        <Input icon="search" label="ابحث في التطبيق..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={search} />
         <Banner loggedIn={!!session} />
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -66,7 +67,7 @@ export default function Home() {
         <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: '/places', params: { kind: '', near: '1' } })}
           style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: t.primary }}>
           <Ionicons name="navigate" size={20} color={t.primary} />
-          <Text style={{ color: t.primary, fontFamily: font.button, fontSize: 16 }}>عيادات ومحلات قريبة مني</Text>
+          <Text style={{ color: t.primary, fontFamily: font.button, fontSize: 16 }}>العيادات والمحلات القريبة مني</Text>
         </Pressable>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -75,7 +76,7 @@ export default function Home() {
         </View>
         <Message error>{error}</Message>
         {!shown && <ActivityIndicator color={t.primary} />}
-        {shown?.length === 0 && <Message>ما في إعلانات لسا.</Message>}
+        {shown?.length === 0 && <Message>لا توجد إعلانات حالياً.</Message>}
         {[0, 2].map((i) => shown && shown.length > i && (
           <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
             {shown.slice(i, i + 2).map((p) => <PetCard key={p.id} small pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />)}

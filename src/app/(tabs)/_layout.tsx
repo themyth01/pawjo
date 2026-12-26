@@ -16,14 +16,14 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerShadowVisible: false, headerTitleAlign: 'center', headerTitleStyle: { fontFamily: font.heading, color: t.primary }, sceneStyle: { backgroundColor: t.bg }, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 68 + bottom, paddingBottom: bottom + 6 }, tabBarActiveTintColor: t.primary, tabBarInactiveTintColor: t.muted, tabBarLabelStyle: { fontFamily: font.button } }}>
       <Tabs.Screen name="home" options={{ title: 'الرئيسية', headerShown: false, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="pets" options={{ title: 'التبني', tabBarIcon: icon('paw') }} />
-      <Tabs.Screen name="add" options={{ title: '', tabBarAccessibilityLabel: 'أضف حيوان للتبني', tabBarIcon: () => (
+      <Tabs.Screen name="add" options={{ title: '', tabBarAccessibilityLabel: 'أضف حيواناً للتبني', tabBarIcon: () => (
         <View style={{ width: 46, height: 46, borderRadius: 23, marginTop: 14, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="add" size={28} color={t.onPrimary} />
         </View>) }}
         listeners={{ tabPress: (e) => { e.preventDefault(); router.push(session ? '/pets/new' : '/auth?mode=login'); } }} />
       <Tabs.Screen name="messages" options={{ title: 'الرسائل', tabBarIcon: icon('chatbubbles'), tabBarBadge: unread || undefined }} />
       <Tabs.Screen name="account" options={{ title: 'حسابي', tabBarIcon: icon('person') }} />
-      <Tabs.Screen name="places" options={{ href: null, title: 'المحلات والعيادات' }} />
+      <Tabs.Screen name="places" options={{ href: null, title: 'العيادات والمحلات والخدمات' }} />
     </Tabs>
   );
 }

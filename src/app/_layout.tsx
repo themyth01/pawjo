@@ -4,6 +4,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nManager, Platform } from 'react-native';
+import { useSingleDevice } from '../lib/device';
+import { Intro } from '../lib/splash';
 import { MessagesProvider } from '../lib/messages';
 import { font, useTheme } from '../lib/ui';
 
@@ -14,6 +16,7 @@ else if (!I18nManager.isRTL) I18nManager.forceRTL(true); // في Expo Go بده�
 export default function Layout() {
   const t = useTheme();
   const [loaded, error] = useFonts({ BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold });
+  useSingleDevice();
   useEffect(() => { if (loaded || error) SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (
@@ -23,7 +26,7 @@ export default function Layout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pets/[id]" options={{ title: '' }} />
-        <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنّي' }} />
+        <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنٍّ' }} />
         <Stack.Screen name="places/[id]" options={{ title: '' }} />
         <Stack.Screen name="auth" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="search" options={{ title: 'البحث' }} />
@@ -32,8 +35,12 @@ export default function Layout() {
         <Stack.Screen name="chat/[id]" options={{ title: 'محادثة' }} />
         <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
         <Stack.Screen name="support" options={{ title: 'الإبلاغ والدعم' }} />
-        <Stack.Screen name="terms" options={{ title: 'الشروط والخصوصية' }} />
+        <Stack.Screen name="terms" options={{ title: 'شروط الاستخدام' }} />
+        <Stack.Screen name="privacy" options={{ title: 'سياسة الخصوصية' }} />
+        <Stack.Screen name="settings" options={{ title: 'الإعدادات' }} />
+        <Stack.Screen name="users/[id]" options={{ title: 'الملف الشخصي' }} />
       </Stack>
+      <Intro />
     </MessagesProvider>
   );
 }

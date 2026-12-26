@@ -9,7 +9,14 @@ export default function Messages() {
   const t = useTheme();
   const { messages, me, error } = useMessages();
   const { pets } = usePets();
-  if (!me) return <View style={s.page}><Message>سجّل دخولك لتشوف رسائلك.</Message><Button title="تسجيل الدخول" onPress={() => router.push('/auth?mode=login')} /></View>;
+  if (!me) return (
+    <View style={[s.page, { flex: 1, justifyContent: 'center', alignItems: 'center' }]}>
+      <Ionicons name="chatbubbles-outline" size={72} color={t.muted} />
+      <Text style={{ fontFamily: font.heading, fontSize: 20, color: t.text, textAlign: 'center' }}>يرجى تسجيل الدخول</Text>
+      <Text style={{ color: t.muted, textAlign: 'center' }}>سجّل الدخول لعرض رسائلك والتواصل مع المعلنين.</Text>
+      <Button title="تسجيل الدخول" style={{ alignSelf: 'stretch' }} onPress={() => router.push('/auth?mode=login')} />
+    </View>
+  );
 
   // محادثة لكل (إعلان، طرف ثاني)، والأحدث فوق
   const threads = new Map<string, { other: string; last: Msg; name: string; unread: number }>();
@@ -24,7 +31,7 @@ export default function Messages() {
   return (
     <ScrollView contentContainerStyle={s.page}>
       <Message error>{error}</Message>
-      {!list.length && <Message>ما في رسائل لسا. ابدأ محادثة من صفحة أي إعلان تبنّي.</Message>}
+      {!list.length && <Message>لا توجد رسائل بعد. يمكنك بدء محادثة من صفحة أي إعلان تبنٍّ.</Message>}
       {list.map(([key, x]) => (
         <Pressable key={key} accessibilityRole="button" onPress={() => router.push(`/chat/${x.last.pet_id}?with=${x.other}`)}
           style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 18, borderWidth: 1, borderColor: t.line, padding: 14 }}>

@@ -17,7 +17,7 @@ export default function Notifications() {
   ];
   return (
     <ScrollView contentContainerStyle={s.page}>
-      {!items.length && <Message>ما في إشعارات.</Message>}
+      {!items.length && <Message>لا توجد إشعارات.</Message>}
       {items.map((x) => (
         <Pressable key={x.id} accessibilityRole="button" onPress={() => router.push(x.url as never)}
           style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 14 }}>
