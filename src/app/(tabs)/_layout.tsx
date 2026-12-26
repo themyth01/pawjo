@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PawScreen } from '../../lib/brand';
 import { useMessages } from '../../lib/messages';
 import { useSession } from '../../lib/supabase';
 import { font, Icon, useTheme } from '../../lib/ui';
@@ -13,7 +14,7 @@ export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
   const icon = (name: Icon) => ({ color, size }: { color: any; size: number }) => <Ionicons name={name} color={color} size={size} />;
   return (
-    <Tabs screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerShadowVisible: false, headerTitleAlign: 'center', headerTitleStyle: { fontFamily: font.heading, color: t.primary }, sceneStyle: { backgroundColor: t.bg }, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 68 + bottom, paddingBottom: bottom + 6 }, tabBarActiveTintColor: t.primary, tabBarInactiveTintColor: t.muted, tabBarLabelStyle: { fontFamily: font.button } }}>
+    <Tabs screenLayout={({ children }) => <PawScreen>{children}</PawScreen>} screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerShadowVisible: false, headerTitleAlign: 'center', headerTitleStyle: { fontFamily: font.heading, color: t.primary }, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 68 + bottom, paddingBottom: bottom + 6 }, tabBarActiveTintColor: t.primary, tabBarInactiveTintColor: t.muted, tabBarLabelStyle: { fontFamily: font.button } }}>
       <Tabs.Screen name="home" options={{ title: 'الرئيسية', headerShown: false, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="pets" options={{ title: 'التبني', tabBarIcon: icon('paw') }} />
       <Tabs.Screen name="add" options={{ title: '', tabBarAccessibilityLabel: 'أضف حيواناً للتبني', tabBarIcon: () => (

@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase, useSession } from './supabase';
 import { font, Icon, useTheme } from './ui';
 
-const ROWS: { title: string; icon: Icon; url: '/account' | '/notifications' | '/favorites' | '/my-ads' | '/places' | '/support' | '/settings' | '/terms' | '/privacy' }[] = [
+const ROWS: { title: string; icon: Icon; url: '/account' | '/notifications' | '/favorites' | '/my-ads' | '/places' | '/places/new' | '/support' | '/settings' | '/terms' | '/privacy' }[] = [
   { title: 'حسابي', icon: 'person', url: '/account' },
   { title: 'الإشعارات', icon: 'notifications', url: '/notifications' },
   { title: 'مفضلتي', icon: 'heart', url: '/favorites' },
   { title: 'إعلاناتي', icon: 'megaphone', url: '/my-ads' },
   { title: 'العيادات والمحلات والخدمات', icon: 'storefront', url: '/places' },
+  { title: 'أضف عيادتك أو متجرك', icon: 'add-circle', url: '/places/new' },
   { title: 'الإعدادات', icon: 'settings', url: '/settings' },
   { title: 'الإبلاغ والدعم', icon: 'help-buoy', url: '/support' },
   { title: 'شروط الاستخدام', icon: 'document-text', url: '/terms' },

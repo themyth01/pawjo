@@ -66,7 +66,7 @@ export default function PetDetails() {
   const images = petImages(pet);
   const badges = [pet.healthy && 'صحة جيدة', pet.vaccinated && 'مطعّم', pet.neutered && 'معقّم'].filter(Boolean) as string[];
   const fav = favs.includes(pet.id);
-  const round = { backgroundColor: '#fff', borderRadius: 22, padding: 9 } as const;
+  const round = { backgroundColor: '#F9F5EB', borderRadius: 22, padding: 9 } as const;
 
   return (
     <View style={{ flex: 1 }}>

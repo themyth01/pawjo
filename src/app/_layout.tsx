@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nManager, Platform } from 'react-native';
+import { PawScreen } from '../lib/brand';
 import { useSingleDevice } from '../lib/device';
 import { Intro } from '../lib/splash';
 import { MessagesProvider } from '../lib/messages';
@@ -22,12 +23,13 @@ export default function Layout() {
   return (
     <MessagesProvider>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerTintColor: t.primary, headerTitleStyle: { fontFamily: font.heading }, contentStyle: { backgroundColor: t.bg }, headerShadowVisible: false }}>
+      <Stack screenLayout={({ children }) => <PawScreen>{children}</PawScreen>} screenOptions={{ headerStyle: { backgroundColor: t.bg }, headerTintColor: t.primary, headerTitleStyle: { fontFamily: font.heading }, headerShadowVisible: false }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pets/[id]" options={{ title: '' }} />
         <Stack.Screen name="pets/new" options={{ title: 'إعلان تبنٍّ' }} />
         <Stack.Screen name="places/[id]" options={{ title: '' }} />
+        <Stack.Screen name="places/new" options={{ title: 'أضف مكانك' }} />
         <Stack.Screen name="auth" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="search" options={{ title: 'البحث' }} />
         <Stack.Screen name="favorites" options={{ title: 'مفضلتي' }} />

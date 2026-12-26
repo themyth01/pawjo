@@ -22,7 +22,7 @@ export function PetCard({ pet: p, fav, onFav, small }: { pet: Pet; fav: boolean;
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={fav ? 'إزالة من المفضلة' : 'أضف للمفضلة'} onPress={onFav}
-        style={{ position: 'absolute', top: 8, right: 8, backgroundColor: '#fff', borderRadius: 20, padding: 7 }}>
+        style={{ position: 'absolute', top: 8, right: 8, backgroundColor: '#F9F5EB', borderRadius: 20, padding: 7 }}>
         <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? '#D93A2B' : '#0F5132'} />
       </Pressable>
       {!small && (

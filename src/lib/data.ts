@@ -11,7 +11,7 @@ export const KINDS: Record<Kind, { one: string; many: string; icon: 'medkit' | '
   training: { one: 'مركز تدريب', many: 'التدريب', icon: 'ribbon', fee: 'الاشتراك', tone: 'terra' },
   service: { one: 'خدمات حيوانات', many: 'الخدمات', icon: 'cut', fee: 'الأسعار', tone: 'sand' },
 };
-export type Place = { area?: string; rating_avg?: number | null; rating_count?: number; photos?: string[]; owner?: string | null; id: string; kind: Kind; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null; lat?: number | null; lng?: number | null };
+export type Place = { status?: 'pending' | 'approved'; area?: string; rating_avg?: number | null; rating_count?: number; photos?: string[]; owner?: string | null; id: string; kind: Kind; name: string; city: string; address: string; phone: string; maps_url: string; about: string; hours: string; services: string[]; price_from: number | null; lat?: number | null; lng?: number | null };
 
 // وضع المعاينة: أمثلة معلّمة بوضوح، وبتختفي أول ما يتربط Supabase
 const sample = (id: string, name: string, type: string, months: number, sex: string, description: string): Pet => ({
@@ -80,7 +80,7 @@ export function usePlaces() {
     supabase.from('places').select('*').order('name').then(({ data, error }) => {
       setError(error ? 'تعذر تحميل الأماكن.' : '');
       setPlaces((old) => (data as Place[] | null) ?? old ?? []);
-      if (data) AsyncStorage.setItem('cache:places', JSON.stringify(data));
+      if (data) AsyncStorage.setItem('cache:places', JSON.stringify((data as Place[]).filter((p) => p.status !== 'pending')));
     });
   }, []));
   return { places, error };

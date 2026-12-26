@@ -2,18 +2,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { CityPicker } from '../../lib/cities';
 import { ageText } from '../../lib/age.mjs';
 import { MAX_BYTES, upload, useWatermark } from '../../lib/media';
 import { jordanPhone } from '../../lib/phone.mjs';
 import { configured, supabase, useSession } from '../../lib/supabase';
-import { Button, Card, Chips, CITIES, Input, Message, s, TYPES, useTheme } from '../../lib/ui';
+import { Tiles, Wizard } from '../../lib/steps';
+import { Card, Chips, CITIES, font, Input, Message, TYPES, useTheme } from '../../lib/ui';
 
 const HEALTH = ['صحة جيدة', 'مطعّم', 'معقّم'];
 const CONDITIONS = ['عمى', 'صمم', 'إعاقة حركية', 'مرض مزمن', 'يحتاج إلى علاج', 'مشاكل سلوكية'];
 const LIMIT = 6;
+const STEPS = ['الصور', 'معلومات الحيوان', 'الحالة الصحية', 'الموقع والتواصل'];
+const KINDS: [string, string, 'cat' | 'dog' | 'rabbit' | 'bird' | 'paw'][] = [['قط', 'قط', 'cat'], ['كلب', 'كلب', 'dog'], ['أرنب', 'أرنب', 'rabbit'], ['طير', 'طير', 'bird'], ['غير ذلك', 'غير ذلك', 'paw']];
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
 export default function NewPet() {
@@ -26,7 +29,15 @@ export default function NewPet() {
   const [media, setMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
   const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: v }));
+
+  // رقم الحساب جاهز بالحقل، وبيقدر يغيّره
+  useEffect(() => {
+    if (configured && session) supabase.from('profile_private').select('phone').eq('id', session.user.id).maybeSingle().then(({ data }) => {
+      if (data?.phone) setF((o) => (o.phone ? o : { ...o, phone: data.phone.replace(/^962/, '0') }));
+    });
+  }, [session?.user.id]);
 
   if (configured && session === null) return <Redirect href="/auth?mode=login" />;
 
@@ -38,17 +49,34 @@ export default function NewPet() {
     setMedia((old) => [...old, ...r.assets.filter((a) => !(a.type === 'video' && (a.fileSize ?? 0) > MAX_BYTES))].slice(0, LIMIT));
   }
 
+  const ageMonths = () => {
+    const count = Number(f.age.replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))));
+    return f.unit === 'سنة' ? count * 12 : count;
+  };
+  /** أول خطأ بالخطوة، أو فاضي */
+  function check(i: number) {
+    const months = ageMonths();
+    if (i === 0 && !media.some((a) => a.type !== 'video')) return 'يرجى إضافة صورة واحدة على الأقل.';
+    if (i === 1 && !f.name.trim()) return 'الاسم مطلوب.';
+    if (i === 1 && (!Number.isInteger(months) || months < 1 || months > 360)) return 'يرجى كتابة العمر رقماً، مثل 3.';
+    if (i === 3 && !jordanPhone(f.phone)) return 'يرجى كتابة رقم أردني صحيح، مثل 07XXXXXXXX';
+    return '';
+  }
+  function next() {
+    const problem = check(step);
+    setError(problem);
+    if (problem) return;
+    if (step < STEPS.length - 1) return setStep(step + 1);
+    submit();
+  }
+
   async function submit() {
     if (!configured) return setError('نسخة معاينة: التطبيق غير مرتبط بقاعدة البيانات بعد.');
     const phone = jordanPhone(f.phone);
-    const count = Number(f.age.replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))));
-    const months = f.unit === 'سنة' ? count * 12 : count;
+    const months = ageMonths();
     // الغلاف يجب أن يكون صورة، لأنها تظهر في القوائم
     const ordered = [...media].sort((a, b) => Number(a.type === 'video') - Number(b.type === 'video'));
-    if (!f.name.trim()) return setError('الاسم مطلوب.');
-    if (!Number.isInteger(months) || months < 1 || months > 360) return setError('يرجى كتابة العمر رقماً، مثل 3.');
-    if (!phone) return setError('يرجى كتابة رقم أردني صحيح، مثل 07XXXXXXXX');
-    if (!ordered.length || ordered[0].type === 'video') return setError('يرجى إضافة صورة واحدة على الأقل.');
+    if (!phone) return;
     setBusy(true); setError('');
     const paths: string[] = [];
     try {
@@ -74,47 +102,66 @@ export default function NewPet() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <>
       {stage}
-      <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: t.bg }} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        <Card title="الصور والفيديو" icon="images">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {media.map((a) => (
-              <View key={a.uri}>
-                {a.type === 'video'
-                  ? <View style={{ width: 90, height: 90, borderRadius: 14, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="videocam" size={30} color="#fff" /></View>
-                  : <Image source={a.uri} style={{ width: 90, height: 90, borderRadius: 14 }} />}
-                <Pressable accessibilityRole="button" accessibilityLabel="حذف" onPress={() => setMedia((o) => o.filter((x) => x.uri !== a.uri))} style={{ position: 'absolute', top: 2, right: 2 }}>
-                  <Ionicons name="close-circle" size={24} color="#D93A2B" />
-                </Pressable>
-              </View>
-            ))}
-          </View>
-          {media.length < LIMIT && <Button title={`إضافة صور أو فيديو (${media.length}/${LIMIT})`} kind="secondary" onPress={pick} />}
-          <Message>تُضاف علامة «PawJo» المائية على الصور تلقائياً.</Message>
-        </Card>
-        <Card title="معلومات الحيوان" icon="paw">
-          <Input label="الاسم" value={f.name} onChangeText={set('name')} maxLength={40} />
-          <Chips options={TYPES} value={f.type} onChange={set('type')} />
-          <Chips options={['ذكر', 'أنثى']} value={f.sex} onChange={set('sex')} />
-          <Input label="العمر" value={f.age} onChangeText={set('age')} maxLength={3} keyboardType="number-pad" placeholder="مثال: 3" />
-          <Chips options={['شهر', 'سنة']} value={f.unit} onChange={set('unit')} />
-          <Input label="الوصف" value={f.description} onChangeText={set('description')} maxLength={500} multiline />
-        </Card>
-        <Card title="الحالة الصحية" icon="medkit">
-          <Chips options={HEALTH} value={health} onChange={(x) => setHealth((o) => toggle(o, x))} />
-          <Message>هل يعاني من أمراض أو مشاكل؟</Message>
-          <Chips options={CONDITIONS} value={conditions} onChange={(x) => setConditions((o) => toggle(o, x))} />
-          <Input label="تفاصيل صحية إضافية (اختياري)" value={f.notes} onChangeText={set('notes')} maxLength={300} multiline />
-        </Card>
-        <Card title="الموقع والتواصل" icon="call">
-          <CityPicker allowAll={false} city={f.city} area={f.area} onCity={set('city')} onArea={set('area')} />
-          <Input label="رقم الواتساب (لا يظهر للزوار)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
-        </Card>
-        <Message>يُراجع الإعلان قبل نشره. بيع الحيوانات ممنوع.</Message>
-        <Message error>{error}</Message>
-        <Button title="إرسال للمراجعة" busy={busy} onPress={submit} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <Wizard titles={STEPS} step={step} error={error} busy={busy} submit="إرسال للمراجعة" onBack={() => { setError(''); setStep(step - 1); }} onNext={next}>
+        {step === 0 && (
+          <>
+            <Pressable accessibilityRole="button" accessibilityLabel="إضافة صور أو فيديو" onPress={pick} disabled={media.length >= LIMIT}
+              style={{ alignItems: 'center', gap: 8, padding: 28, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: t.primary, backgroundColor: t.card }}>
+              <Ionicons name="camera" size={44} color={t.accent} />
+              <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 18 }}>{`\u200Fإضافة صور أو فيديو (${media.length}/${LIMIT})`}</Text>
+              <Text style={{ color: t.muted, textAlign: 'center' }}>صورة واضحة بإضاءة جيدة تزيد فرصة التبني.</Text>
+            </Pressable>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {media.map((a) => (
+                <View key={a.uri}>
+                  {a.type === 'video'
+                    ? <View style={{ width: 100, height: 100, borderRadius: 14, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="videocam" size={30} color="#fff" /></View>
+                    : <Image source={a.uri} style={{ width: 100, height: 100, borderRadius: 14 }} />}
+                  <Pressable accessibilityRole="button" accessibilityLabel="حذف" onPress={() => setMedia((o) => o.filter((x) => x.uri !== a.uri))} style={{ position: 'absolute', top: 2, right: 2 }}>
+                    <Ionicons name="close-circle" size={26} color="#D93A2B" />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+            <Message>تُضاف علامة «PawJo» المائية على الصور تلقائياً.</Message>
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <Tiles options={KINDS} value={f.type} onChange={set('type')} />
+            <Tiles options={[['ذكر', 'ذكر', 'male'], ['أنثى', 'أنثى', 'female']]} value={f.sex} onChange={set('sex')} />
+            <Input label="الاسم" value={f.name} onChangeText={set('name')} maxLength={40} />
+            <Input label="العمر" value={f.age} onChangeText={set('age')} maxLength={3} keyboardType="number-pad" placeholder="مثال: 3" />
+            <Chips options={['شهر', 'سنة']} value={f.unit} onChange={set('unit')} />
+            <Input label={`الوصف (${f.description.length}/500)`} placeholder="طباعه، عاداته، وسبب عرضه للتبني" value={f.description} onChangeText={set('description')} maxLength={500} multiline />
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <Card title="اختر ما ينطبق" icon="checkmark-circle">
+              <Chips options={HEALTH} value={health} onChange={(x) => setHealth((o) => toggle(o, x))} />
+            </Card>
+            <Card title="أمراض أو مشاكل (إن وجدت)" icon="medkit">
+              <Chips options={CONDITIONS} value={conditions} onChange={(x) => setConditions((o) => toggle(o, x))} />
+              <Input label="تفاصيل صحية إضافية (اختياري)" value={f.notes} onChangeText={set('notes')} maxLength={300} multiline />
+            </Card>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <Card title="المدينة والمنطقة" icon="location">
+              <CityPicker allowAll={false} city={f.city} area={f.area} onCity={set('city')} onArea={set('area')} />
+            </Card>
+            <Input label="رقم الواتساب (لا يظهر للزوار)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
+            <Card title="مراجعة سريعة" icon="eye">
+              <Text style={{ color: t.text, lineHeight: 26 }}>{`\u200F${f.name.trim()} • ${f.type} • ${f.sex} • ${ageText(ageMonths())}\n\u200F${[f.city, f.area].filter(Boolean).join('، ')} • ${media.length} ملفات`}</Text>
+            </Card>
+            <Message>يُراجع الإعلان قبل نشره. بيع الحيوانات ممنوع.</Message>
+          </>
+        )}
+      </Wizard>
+    </>
   );
 }

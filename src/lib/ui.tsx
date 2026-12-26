@@ -4,7 +4,7 @@ import { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Appearance, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
 
 // الفاتح بألوان الهوية، والداكن أسود. التراكوتا للتمييز فقط والنص فوقها فحمي (التباين)
-const light = { bg: '#F9F5EB', card: '#FFFFFF', text: '#2D2D2D', muted: '#636360', primary: '#0F5132', onPrimary: '#F9F5EB', hero: '#0F5132', accent: '#E68A47', onAccent: '#2D2D2D', line: '#E5DDCB', error: '#B3261E' };
+const light = { bg: '#F9F5EB', card: '#F9F5EB', text: '#2D2D2D', muted: '#636360', primary: '#0F5132', onPrimary: '#F9F5EB', hero: '#0F5132', accent: '#E68A47', onAccent: '#2D2D2D', line: '#DDD0B4', error: '#B3261E' };
 const dark: typeof light = { bg: '#000000', card: '#141414', text: '#F5F5F5', muted: '#A8A8A8', primary: '#FFFFFF', onPrimary: '#000000', hero: '#1C1C1C', accent: '#E68A47', onAccent: '#1F1F1F', line: '#2A2A2A', error: '#FF8A80' };
 
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);

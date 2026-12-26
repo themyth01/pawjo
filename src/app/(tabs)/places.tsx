@@ -92,6 +92,11 @@ export default function Places() {
               <Text style={{ color: t.text, fontFamily: font.button }}>بحث بالخرائط</Text>
             </Pressable>
           </View>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/places/new')}
+            style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 13, borderRadius: 14, backgroundColor: tones.terra.bg }}>
+            <Ionicons name="add-circle" size={22} color={tones.terra.fg} />
+            <Text style={{ color: tones.terra.text, fontFamily: font.button }}>أضف عيادتك أو متجرك أو مركزك</Text>
+          </Pressable>
           <Message error>{error || locError}</Message>
         </View>
       }
@@ -104,6 +109,7 @@ export default function Places() {
           </View>
           <View style={{ flex: 1, gap: 3, alignItems: 'flex-start' }}>
             <Text style={{ fontFamily: font.heading, fontSize: 18, color: t.text }}>{p.name}</Text>
+            {p.status === 'pending' && <Text style={{ color: t.error }}>قيد المراجعة</Text>}
             {!!p.rating_count && <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Stars value={Number(p.rating_avg)} /><Text style={{ color: t.muted, fontSize: 12 }}>({p.rating_count})</Text></View>}
             <Text style={{ color: t.muted }}>{`\u200F${[p.city, p.area, p.address].filter(Boolean).join(' • ')}`}</Text>
             {distance(p) !== Infinity && <Text style={{ color: t.muted }}>{`\u200Fيبعد ${distance(p).toFixed(1)} كم`}</Text>}

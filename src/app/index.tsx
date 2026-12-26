@@ -44,13 +44,12 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <BrandBackdrop />
+      <BrandBackdrop waves />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.page, { flexGrow: 1, justifyContent: 'center', gap: 12, paddingBottom: 70 }]}>
         <View style={{ alignItems: 'center' }} accessible accessibilityLabel="PawJo باوجو">
           <Image source={dark ? require('../../assets/mark-on-dark.png') : require('../../assets/mark.png')} style={{ width: state.consent ? 170 : 100, height: state.consent ? 176 : 104 }} resizeMode="contain" />
           <Image source={dark ? require('../../assets/wordmark-on-dark.png') : require('../../assets/wordmark.png')} style={{ width: 190, height: 94 }} resizeMode="contain" />
         </View>
-        <Text style={{ fontFamily: font.button, fontSize: 17, color: t.text, textAlign: 'center' }}>كل ما يخص حيوانات الكفوف في مكان واحد</Text>
         {!state.consent ? (
           <>
             {why.map(([icon, title, body, tone]) => (
