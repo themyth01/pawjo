@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { supabase, useSession } from './supabase';
+import { useSession } from './supabase';
 import { font, Icon, useTheme } from './ui';
 
-const ROWS: { title: string; icon: Icon; url: '/account' | '/notifications' | '/favorites' | '/my-ads' | '/places' | '/places/new' | '/support' | '/settings' | '/terms' | '/privacy' }[] = [
+const ROWS: { title: string; icon: Icon; url: '/account' | '/notifications' | '/favorites' | '/my-ads' | '/places' | '/places/new' | '/settings' }[] = [
   { title: 'حسابي', icon: 'person', url: '/account' },
   { title: 'الإشعارات', icon: 'notifications', url: '/notifications' },
   { title: 'مفضلتي', icon: 'heart', url: '/favorites' },
@@ -13,9 +13,6 @@ const ROWS: { title: string; icon: Icon; url: '/account' | '/notifications' | '/
   { title: 'العيادات والمحلات والخدمات', icon: 'storefront', url: '/places' },
   { title: 'أضف عيادتك أو متجرك', icon: 'add-circle', url: '/places/new' },
   { title: 'الإعدادات', icon: 'settings', url: '/settings' },
-  { title: 'الإبلاغ والدعم', icon: 'help-buoy', url: '/support' },
-  { title: 'شروط الاستخدام', icon: 'document-text', url: '/terms' },
-  { title: 'سياسة الخصوصية', icon: 'shield-checkmark', url: '/privacy' },
 ];
 
 /** القائمة الجانبية. أول عنصر بالصف بيطلع يمين لأنه الواجهة RTL */
@@ -40,10 +37,6 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
                 <Text style={{ color: t.text, fontSize: 16 }}>{r.title}</Text>
               </Pressable>
             ))}
-            <Pressable accessibilityRole="button" style={row} onPress={() => (session ? (onClose(), supabase.auth.signOut()) : go('/auth?mode=login'))}>
-              <Ionicons name={session ? 'log-out' : 'log-in'} size={22} color={t.primary} />
-              <Text style={{ color: t.primary, fontSize: 16, fontFamily: font.button }}>{session ? 'تسجيل الخروج' : 'تسجيل الدخول'}</Text>
-            </Pressable>
           </ScrollView>
         </View>
         <Pressable accessibilityLabel="إغلاق القائمة" onPress={onClose} style={{ flex: 1, backgroundColor: '#0007' }} />

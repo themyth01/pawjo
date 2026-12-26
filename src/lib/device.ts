@@ -12,7 +12,7 @@ export function useSingleDevice() {
       if (error && (error.status === 401 || error.status === 403 || error.name === 'AuthSessionMissingError')) supabase.auth.signOut({ scope: 'local' });
     });
     check();
-    const timer = setInterval(check, 60000);
+    const timer = setInterval(check, 5 * 60000) // وعند كل رجوع للتطبيق؛ أقصر من هيك حمل على السيرفر;
     const state = AppState.addEventListener('change', (s) => { if (s === 'active') check(); });
     return () => { clearInterval(timer); state.remove(); };
   }, [me]);

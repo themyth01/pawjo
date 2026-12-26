@@ -2,18 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useMessages } from '../../lib/messages';
-import { supabase, useSession } from '../../lib/supabase';
+import { useSession } from '../../lib/supabase';
 import { Button, font, Icon, s, useTheme } from '../../lib/ui';
 
-const ROWS: { title: string; icon: Icon; url: '/my-ads' | '/favorites' | '/messages' | '/notifications' | '/support' | '/settings' | '/terms' | '/privacy' }[] = [
+const ROWS: { title: string; icon: Icon; url: '/my-ads' | '/favorites' | '/messages' | '/notifications' | '/settings' }[] = [
   { title: 'إعلاناتي', icon: 'megaphone', url: '/my-ads' },
   { title: 'مفضلتي', icon: 'heart', url: '/favorites' },
   { title: 'الرسائل', icon: 'chatbubbles', url: '/messages' },
   { title: 'الإشعارات', icon: 'notifications', url: '/notifications' },
-  { title: 'الدعم والإبلاغ', icon: 'help-buoy', url: '/support' },
   { title: 'الإعدادات', icon: 'settings', url: '/settings' },
-  { title: 'شروط الاستخدام', icon: 'document-text', url: '/terms' },
-  { title: 'سياسة الخصوصية', icon: 'shield-checkmark', url: '/privacy' },
 ];
 
 export default function Account() {
@@ -23,7 +20,7 @@ export default function Account() {
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       {session
-        ? <Text style={{ color: t.text, textAlign: 'center', fontFamily: font.heading, fontSize: 19 }}>{session.user.user_metadata?.name || session.user.email}</Text>
+        ? <Text style={{ color: t.text, textAlign: 'center', fontFamily: font.heading, fontSize: 19 }}>{session.user.user_metadata?.name || 'حسابي'}</Text>
         : <Button title="تسجيل الدخول / إنشاء حساب" onPress={() => router.push('/auth?mode=login')} />}
       {session && <Button title="عرض ملفي العام" kind="link" onPress={() => router.push(`/users/${session.user.id}`)} />}
       <View style={{ backgroundColor: t.card, borderRadius: 20, borderWidth: 1, borderColor: t.line, overflow: 'hidden' }}>
@@ -37,7 +34,7 @@ export default function Account() {
           </Pressable>
         ))}
       </View>
-      {session && <Button title="تسجيل الخروج" kind="secondary" onPress={() => supabase.auth.signOut()} />}
+      {session && !session.user.email && <Button title="أضف بريدك الإلكتروني (اختياري)" kind="secondary" onPress={() => router.push('/settings')} />}
     </ScrollView>
   );
 }

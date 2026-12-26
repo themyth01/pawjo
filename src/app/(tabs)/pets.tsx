@@ -10,7 +10,7 @@ import { matches, petText } from '../../lib/search.mjs';
 import { Chips, font, Message, s, useTheme, useTones } from '../../lib/ui';
 
 const CATEGORIES: [string, string, ComponentProps<typeof MaterialCommunityIcons>['name']][] = [
-  ['', 'الكل', 'view-grid'], ['قط', 'قطط', 'cat'], ['كلب', 'كلاب', 'dog'], ['أرنب', 'أرانب', 'rabbit'], ['طير', 'طيور', 'bird'], ['غير ذلك', 'غيرها', 'turtle'],
+  ['', 'الكل', 'view-grid'], ['قط', 'قطط', 'cat'], ['كلب', 'كلاب', 'dog'], ['أرنب', 'أرانب', 'rabbit'], ['طير', 'طيور', 'bird'], ['سلحفاة', 'سلاحف', 'tortoise'], ['سمك', 'أسماك', 'fish'], ['هامستر', 'هامستر', 'rodent'], ['خيل', 'خيول', 'horse-variant'], ['غير ذلك', 'غيرها', 'dots-horizontal'],
 ];
 const SORTS = ['الأحدث', 'الأقدم', 'الأصغر عمراً', 'الأكبر عمراً'];
 const AGES = ['أقل من 6 أشهر', '6–12 شهر', '1–3 سنوات', 'أكبر من 3'];

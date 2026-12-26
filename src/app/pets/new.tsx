@@ -16,7 +16,8 @@ const HEALTH = ['صحة جيدة', 'مطعّم', 'معقّم'];
 const CONDITIONS = ['عمى', 'صمم', 'إعاقة حركية', 'مرض مزمن', 'يحتاج إلى علاج', 'مشاكل سلوكية'];
 const LIMIT = 6;
 const STEPS = ['الصور', 'معلومات الحيوان', 'الحالة الصحية', 'الموقع والتواصل'];
-const KINDS: [string, string, 'cat' | 'dog' | 'rabbit' | 'bird' | 'paw'][] = [['قط', 'قط', 'cat'], ['كلب', 'كلب', 'dog'], ['أرنب', 'أرنب', 'rabbit'], ['طير', 'طير', 'bird'], ['غير ذلك', 'غير ذلك', 'paw']];
+const ICONS = ['cat', 'dog', 'rabbit', 'bird', 'tortoise', 'fish', 'rodent', 'horse-variant', 'paw'] as const;
+const KINDS = TYPES.map((x, i) => [x, x, ICONS[i]] as [string, string, typeof ICONS[number]]);
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
 export default function NewPet() {

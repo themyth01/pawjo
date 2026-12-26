@@ -26,7 +26,7 @@ const darkTones: typeof lightTones = {
 export const useTones = () => (useColorScheme() === 'dark' ? darkTones : lightTones);
 export const font = { heading: 'BalooBhaijaan2_700Bold', button: 'BalooBhaijaan2_600SemiBold' };
 export const CITIES = ['عمّان', 'الزرقاء', 'إربد', 'العقبة', 'السلط', 'مادبا', 'الكرك', 'جرش', 'عجلون', 'المفرق', 'معان', 'الطفيلة'];
-export const TYPES = ['قط', 'كلب', 'أرنب', 'طير', 'غير ذلك'];
+export const TYPES = ['قط', 'كلب', 'أرنب', 'طير', 'سلحفاة', 'سمك', 'هامستر', 'خيل', 'غير ذلك'];
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 function apply(mode: ThemeMode) {

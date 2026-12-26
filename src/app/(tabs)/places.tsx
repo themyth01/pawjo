@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { KINDS as KIND, Kind, Place, usePlaces } from '../../lib/data';
 import { SearchBar, Section } from '../../lib/filters';
 import { CityPicker } from '../../lib/cities';
+import { useSession } from '../../lib/supabase';
 import { km } from '../../lib/geo.mjs';
 import { matches } from '../../lib/search.mjs';
 import { Chips, font, Message, s, Stars, useTheme, useTones } from '../../lib/ui';
@@ -16,6 +17,7 @@ const SORTS = ['الاسم', 'التقييم: الأعلى أولاً', 'الس�
 export default function Places() {
   const t = useTheme();
   const tones = useTones();
+  const session = useSession();
   const params = useLocalSearchParams<{ kind?: Place['kind']; near?: string }>();
   const { places, error } = usePlaces();
   const [kind, setKind] = useState<Kind | ''>('');
@@ -32,7 +34,7 @@ export default function Places() {
     setLocating(true); setLocError('');
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) return setLocError('نحتاج إذن الموقع للترتيب حسب القرب. يمكنك تفعيله من إعدادات الهاتف.');
+      if (!granted) return void (Platform.OS !== 'web' && Linking.openSettings());
       const { coords } = (await Location.getLastKnownPositionAsync({ maxAge: 300000 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
       setHere({ lat: coords.latitude, lng: coords.longitude });
     } catch {
@@ -92,7 +94,7 @@ export default function Places() {
               <Text style={{ color: t.text, fontFamily: font.button }}>بحث بالخرائط</Text>
             </Pressable>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/places/new')}
+          <Pressable accessibilityRole="button" onPress={() => router.push(session ? '/places/new' : '/auth?mode=login')}
             style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', padding: 13, borderRadius: 14, backgroundColor: tones.terra.bg }}>
             <Ionicons name="add-circle" size={22} color={tones.terra.fg} />
             <Text style={{ color: tones.terra.text, fontFamily: font.button }}>أضف عيادتك أو متجرك أو مركزك</Text>

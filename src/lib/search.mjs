@@ -1,6 +1,6 @@
 import { norm } from './geo.mjs';
 
-const PLURALS = { قط: 'قطط قطة بسة', كلب: 'كلاب', أرنب: 'أرانب', طير: 'طيور عصفور' };
+const PLURALS = { قط: 'قطط قطة بسة', كلب: 'كلاب', أرنب: 'أرانب', طير: 'طيور عصفور', سلحفاة: 'سلاحف', سمك: 'أسماك سمكة', خيل: 'خيول حصان فرس' };
 export const petText = (p) => [p.name, p.type, PLURALS[p.type] ?? '', p.city, p.sex, p.description].join(' ');
 
 const words = (s) => norm(s).split(/[\s،,.]+/).filter(Boolean).flatMap((w) => (w.startsWith('ال') && w.length > 3 ? [w, w.slice(2)] : [w]));

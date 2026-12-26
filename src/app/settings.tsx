@@ -4,13 +4,10 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, Switch, Text, View } from 'react-native';
 import { CityPicker } from '../lib/cities';
 import { PasswordInput, weakPassword } from '../lib/password';
-import { jordanPhone } from '../lib/phone.mjs';
 import { supabase, useSession } from '../lib/supabase';
 import { Button, Card, Chips, getThemeMode, Input, Message, s, setThemeMode, ThemeMode, useTheme } from '../lib/ui';
 
 const MODES: [ThemeMode, string][] = [['system', 'حسب الجهاز'], ['light', 'فاتح'], ['dark', 'داكن']];
-// توثيق الرقم برمز يحتاج مزوّد رسائل SMS مفعّلاً في Supabase
-const PHONE_OTP = process.env.EXPO_PUBLIC_PHONE_OTP === '1';
 type Note = { text: string; error?: boolean };
 
 export default function Settings() {
@@ -22,7 +19,6 @@ export default function Settings() {
   const [p, setP] = useState({ name: '', gender: '', city: '', phone: '' });
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState({ forEmail: '', current: '', next: '', confirm: '' });
-  const [code, setCode] = useState('');
   const [note, setNote] = useState<Record<string, Note>>({});
   const [busy, setBusy] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -42,39 +38,26 @@ export default function Settings() {
   }, [me]);
 
   // تحقق من كلمة المرور الحالية قبل أي تغيير حساس
-  const verify = async (password: string) => !(await supabase.auth.signInWithPassword({ email: session!.user.email!, password })).error;
+  const verify = async (password: string) => !(await supabase.auth.signInWithPassword(session!.user.email ? { email: session!.user.email, password } : { phone: '+' + session!.user.phone, password })).error;
   async function run(key: string, job: () => Promise<void>) {
     setBusy(key); say(key, '');
     try { await job(); } finally { setBusy(''); }
   }
 
   const saveProfile = () => run('profile', async () => {
-    const phone = p.phone.trim() ? jordanPhone(p.phone) : null;
     if (!p.name.trim()) return say('profile', 'الاسم مطلوب.', true);
-    if (p.phone.trim() && !phone) return say('profile', 'يرجى كتابة رقم أردني صحيح.', true);
     const a = await supabase.from('profiles').update({ name: p.name.trim() }).eq('id', me!);
-    const b = await supabase.from('profile_private').update({ gender: p.gender, city: p.city, phone }).eq('id', me!);
-    if (a.error || b.error) return say('profile', b.error?.code === '23505' ? 'رقم الهاتف مستخدم في حساب آخر.' : 'تعذر الحفظ. حاول مرة أخرى.', true);
+    const b = await supabase.from('profile_private').update({ gender: p.gender, city: p.city }).eq('id', me!);
+    if (a.error || b.error) return say('profile', 'تعذر الحفظ. حاول مرة أخرى.', true);
     await supabase.auth.updateUser({ data: { name: p.name.trim() } });
     say('profile', 'تم حفظ البيانات.');
-  });
-
-  const sendCode = () => run('otp', async () => {
-    const phone = jordanPhone(p.phone);
-    if (!phone) return say('otp', 'يرجى كتابة رقم أردني صحيح.', true);
-    const { error } = await supabase.auth.updateUser({ phone: '+' + phone });
-    say('otp', error ? 'تعذر إرسال الرمز. قد يكون الرقم مستخدماً.' : 'أرسلنا رمزاً إلى هاتفك.', !!error);
-  });
-  const checkCode = () => run('otp', async () => {
-    const { error } = await supabase.auth.verifyOtp({ phone: '+' + jordanPhone(p.phone), token: code.trim(), type: 'phone_change' });
-    say('otp', error ? 'الرمز غير صحيح.' : 'تم توثيق رقم الهاتف وربطه بحسابك.', !!error);
   });
 
   const saveEmail = () => run('email', async () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return say('email', 'يرجى كتابة بريد صحيح.', true);
     if (!(await verify(pw.forEmail))) return say('email', 'كلمة المرور الحالية غير صحيحة.', true);
     const { error } = await supabase.auth.updateUser({ email: email.trim() });
-    say('email', error ? 'تعذر تغيير البريد.' : 'أرسلنا رابط تأكيد. يتغير البريد بعد تأكيده.', !!error);
+    say('email', error ? 'تعذر حفظ البريد.' : 'أرسلنا رابط تأكيد. يُضاف البريد بعد تأكيده.', !!error);
   });
 
   const savePassword = () => run('password', async () => {
@@ -112,30 +95,27 @@ export default function Settings() {
             <Switch accessibilityLabel="إشعارات العروض" value={promos} onValueChange={(v) => { setPromos(v); AsyncStorage.setItem('promos', v ? 'on' : 'off'); }} />
           </View>
         </Card>
+        <Card title="الدعم والقوانين" icon="help-buoy">
+          <Button title="الإبلاغ والدعم" kind="secondary" onPress={() => router.push('/support')} />
+          <Button title="شروط الاستخدام" kind="secondary" onPress={() => router.push('/terms')} />
+          <Button title="سياسة الخصوصية" kind="secondary" onPress={() => router.push('/privacy')} />
+        </Card>
         {session ? (
           <>
             <Card title="البيانات الشخصية" icon="person">
               <Input label="اسم المستخدم" value={p.name} onChangeText={(name) => setP({ ...p, name })} maxLength={40} />
               <Chips options={['ذكر', 'أنثى']} value={p.gender} onChange={(gender) => setP({ ...p, gender })} />
               <CityPicker allowAll={false} city={p.city} onCity={(city) => setP((o) => ({ ...o, city }))} />
-              <Input label="رقم الهاتف (لا يظهر للآخرين)" value={p.phone} onChangeText={(phone) => setP({ ...p, phone })} keyboardType="phone-pad" />
+              {!!p.phone && <Text style={{ color: t.muted }}>{`\u200Fرقم الهاتف: ${p.phone} (لا يظهر للآخرين)`}</Text>}
               {msg('profile')}
               <Button title="حفظ البيانات" busy={busy === 'profile'} onPress={saveProfile} />
-              {PHONE_OTP && (
-                <>
-                  <Button title="إرسال رمز توثيق الهاتف" kind="secondary" busy={busy === 'otp'} onPress={sendCode} />
-                  <Input label="رمز التوثيق" value={code} onChangeText={setCode} keyboardType="number-pad" />
-                  <Button title="تأكيد الرمز" kind="secondary" onPress={checkCode} />
-                  {msg('otp')}
-                </>
-              )}
             </Card>
-            <Card title="تغيير البريد الإلكتروني" icon="mail">
-              <Message>{`\u200F${session.user.email}`}</Message>
-              <Input icon="mail-outline" label="البريد الجديد" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+            <Card title="البريد الإلكتروني (اختياري)" icon="mail">
+              <Message>{session.user.email ? `\u200F${session.user.email}` : 'أضف بريدك لتتمكن من استعادة كلمة المرور.'}</Message>
+              <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
               <PasswordInput label="كلمة المرور الحالية" value={pw.forEmail} onChange={(forEmail) => setPw({ ...pw, forEmail })} />
               {msg('email')}
-              <Button title="تغيير البريد" kind="secondary" busy={busy === 'email'} onPress={saveEmail} />
+              <Button title="حفظ البريد" kind="secondary" busy={busy === 'email'} onPress={saveEmail} />
             </Card>
             <Card title="تغيير كلمة المرور" icon="key">
               <PasswordInput label="كلمة المرور الحالية" value={pw.current} onChange={(current) => setPw({ ...pw, current })} />

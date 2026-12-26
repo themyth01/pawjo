@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { CityPicker } from '../../lib/cities';
 import { Kind, KINDS } from '../../lib/data';
 import { upload, useWatermark } from '../../lib/media';
@@ -36,7 +36,7 @@ export default function NewPlace() {
   const [done, setDone] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: v }));
 
-  if (configured && session === null) return <Redirect href="/auth?mode=login" />;
+  if (session === null) return <Redirect href="/auth?mode=login" />;
 
   const digits = (v: string) => v.replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[\s-]/g, '');
   function check(i: number) {
@@ -53,7 +53,7 @@ export default function NewPlace() {
     setError('');
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) return setError('فعّل إذن الموقع من إعدادات الهاتف.');
+      if (!granted) return void (Platform.OS !== 'web' && Linking.openSettings());
       const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       setSpot({ lat: coords.latitude, lng: coords.longitude });
     } catch {

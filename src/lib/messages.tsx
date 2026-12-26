@@ -67,6 +67,7 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     setMessages([]);
     if (!configured || !me) return;
     reload();
+    setupNotifications().catch(() => {});
     // shortcut: الإشعار بيوصل والتطبيق شغّال فقط؛ وهو مسكّر بدها Firebase (FCM) ودالة سيرفر
     const channel = supabase.channel('inbox-' + me)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me}` }, ({ new: row }) => {

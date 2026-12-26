@@ -5,14 +5,13 @@ import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, useColorSchem
 import { PasswordInput, weakPassword } from '../lib/password';
 import { jordanPhone } from '../lib/phone.mjs';
 import { configured, supabase } from '../lib/supabase';
-import { Button, Chips, font, Input, Message, s, useTheme } from '../lib/ui';
+import { Button, font, Input, Message, s, useTheme } from '../lib/ui';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'code';
 
 export default function Auth() {
   const t = useTheme();
   const dark = useColorScheme() === 'dark';
-  const [gender, setGender] = useState('');
   const [phone, setPhone] = useState('');
   const params = useLocalSearchParams<{ mode?: Mode }>();
   const [mode, setMode] = useState<Mode>(params.mode ?? 'login');
@@ -30,13 +29,14 @@ export default function Auth() {
   const done = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   function invalid() {
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'يرجى كتابة بريد إلكتروني صحيح.';
+    const mail = /^\S+@\S+\.\S+$/.test(email.trim());
+    if (mode === 'login' && !mail && !jordanPhone(email)) return 'اكتب رقم هاتفك (07XXXXXXXX) أو بريدك.';
+    if ((mode === 'forgot' || mode === 'code') && !mail) return 'يرجى كتابة بريد إلكتروني صحيح.';
     if (mode === 'forgot') return '';
     if (mode === 'login') return password ? '' : 'اكتب كلمة المرور.';
     if (weakPassword(password)) return weakPassword(password);
     if (mode === 'signup') {
       if (!name.trim()) return 'الاسم مطلوب.';
-      if (!gender) return 'اختر الجنس.';
       if (!jordanPhone(phone)) return 'يرجى كتابة رقم هاتف أردني صحيح، مثل 07XXXXXXXX';
       if (password !== confirm) return 'كلمتا المرور غير متطابقتين.';
       if (!agreed) return 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية.';
@@ -53,15 +53,15 @@ export default function Auth() {
     const mail = email.trim();
     try {
       if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
-        if (error) return setError('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور، ومن تأكيد بريدك.');
+        const { error } = await supabase.auth.signInWithPassword(mail.includes('@') ? { email: mail, password } : { phone: '+' + jordanPhone(mail), password });
+        if (error) return setError('تعذر تسجيل الدخول. تحقق من رقم الهاتف أو البريد وكلمة المرور.');
         await supabase.auth.signOut({ scope: 'others' }); // جهاز واحد لكل حساب
         done();
       } else if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email: mail, password, options: { data: { name: name.trim(), gender, phone: jordanPhone(phone) } } });
-        if (error) return setError('تعذر إنشاء الحساب. قد يكون رقم الهاتف أو البريد مستخدماً.');
+        const { data, error } = await supabase.auth.signUp({ phone: '+' + jordanPhone(phone), password, options: { data: { name: name.trim(), phone: jordanPhone(phone) } } });
+        if (error) return setError('تعذر إنشاء الحساب. قد يكون رقم الهاتف مستخدماً.');
         if (data.session) return done();
-        go('login'); setInfo('أرسلنا رسالة تأكيد إلى بريدك. أكّده ثم سجّل الدخول.');
+        go('login'); setInfo('تم إنشاء الحساب. سجّل الدخول.');
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(mail);
         if (error) return setError('تعذر إرسال الرمز. حاول لاحقاً.');
@@ -81,7 +81,7 @@ export default function Auth() {
 
   const title = { login: 'تسجيل الدخول', signup: 'إنشاء حساب', forgot: 'أرسل رمز الاستعادة', code: 'غيّر كلمة المرور' }[mode];
   const heading = { login: 'أهلاً بعودتك', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
-  const sub = { login: 'سجّل الدخول للتواصل وإضافة إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'سنرسل رمزاً إلى بريدك', code: 'اكتب الرمز المرسل إليك' }[mode];
+  const sub = { login: 'سجّل الدخول للتواصل وإضافة إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'للحسابات التي أضافت بريداً: سنرسل رمزاً إليه', code: 'اكتب الرمز المرسل إليك' }[mode];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
@@ -102,8 +102,7 @@ export default function Auth() {
         )}
         {mode === 'signup' && <Input icon="person-outline" label="الاسم الكامل" value={name} onChangeText={setName} autoComplete="name" />}
         {mode === 'signup' && <Input icon="call-outline" label="رقم الهاتف (07XXXXXXXX)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />}
-        {mode === 'signup' && <Chips options={['ذكر', 'أنثى']} value={gender} onChange={setGender} />}
-        <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+        {mode !== 'signup' && <Input icon={mode === 'login' ? 'person-outline' : 'mail-outline'} label={mode === 'login' ? 'رقم الهاتف أو البريد' : 'البريد الإلكتروني'} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />}
         {mode === 'code' && <Input icon="keypad-outline" label="الرمز" value={code} onChangeText={setCode} keyboardType="number-pad" />}
         {mode !== 'forgot' && <PasswordInput label={mode === 'code' ? 'كلمة المرور الجديدة' : 'كلمة المرور'} value={password} onChange={setPassword} />}
         {mode === 'signup' && <PasswordInput label="تأكيد كلمة المرور" value={confirm} onChange={setConfirm} />}

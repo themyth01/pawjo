@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { ReactNode, useRef } from 'react';
+import { ComponentProps, ReactNode, useRef } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, font, Icon, Message, s, useTheme } from './ui';
@@ -36,7 +36,7 @@ export function Wizard({ titles, step, error, busy, onBack, onNext, submit, chil
 }
 
 /** بطاقات اختيار كبيرة بأيقونة */
-export function Tiles<T extends string>({ options, value, onChange }: { options: [T, string, Icon | 'cat' | 'dog' | 'rabbit' | 'bird'][]; value: T; onChange: (v: T) => void }) {
+export function Tiles<T extends string>({ options, value, onChange }: { options: [T, string, Icon | ComponentProps<typeof MaterialCommunityIcons>['name']][]; value: T; onChange: (v: T) => void }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -46,9 +46,9 @@ export function Tiles<T extends string>({ options, value, onChange }: { options:
         return (
           <Pressable key={v} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onChange(v)}
             style={{ flexGrow: 1, flexBasis: '28%', alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: 18, borderWidth: 1.5, borderColor: on ? t.primary : t.line, backgroundColor: on ? t.primary : t.card }}>
-            {icon === 'cat' || icon === 'dog' || icon === 'rabbit' || icon === 'bird'
-              ? <MaterialCommunityIcons name={icon} size={30} color={color} />
-              : <Ionicons name={icon} size={30} color={color} />}
+            {icon in Ionicons.glyphMap
+              ? <Ionicons name={icon as Icon} size={30} color={color} />
+              : <MaterialCommunityIcons name={icon as ComponentProps<typeof MaterialCommunityIcons>['name']} size={30} color={color} />}
             <Text style={{ color: on ? t.onPrimary : t.text, fontFamily: font.button }}>{label}</Text>
           </Pressable>
         );
