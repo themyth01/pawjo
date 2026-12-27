@@ -40,11 +40,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#F9F5EB",
-          "dark": {
-            "image": "./assets/mark-on-dark.png",
-            "backgroundColor": "#000000"
-          }
+          "backgroundColor": "#F9F5EB"
         }
       ],
       [
