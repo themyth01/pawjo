@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { ComponentProps, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text, tr } from '../../lib/i18n';
 import { PetRow } from '../../lib/cards';
 import { useFavorites, usePets } from '../../lib/data';
 import { SearchBar, Section } from '../../lib/filters';
@@ -75,11 +76,11 @@ export default function Pets() {
               </Pressable>
             ))}
           </ScrollView>
-          {shown && <Text style={{ color: t.muted, textAlign: 'auto' }}>{`\u200F${shown.length} نتيجة`}</Text>}
+          {shown && <Text style={{ color: t.muted, textAlign: 'auto' }}>{tr`\u200F${shown.length} نتيجة`}</Text>}
           <Message error>{error}</Message>
         </View>
       }
-      ListEmptyComponent={shown ? <Message>{pets?.length ? 'لا توجد نتائج. جرّب مسح خيارات الفرز.' : 'لا توجد إعلانات بعد. كن أول من يضيف إعلاناً.'}</Message> : <ActivityIndicator color={t.primary} />}
+      ListEmptyComponent={shown ? <Message>{pets?.length ? 'لا توجد نتائج. يرجى مسح خيارات الفرز.' : 'لا توجد إعلانات بعد. يمكنكم إضافة أول إعلان.'}</Message> : <ActivityIndicator color={t.primary} />}
       renderItem={({ item: p }) => <PetRow pet={p} fav={favs.includes(p.id)} onFav={() => toggle(p.id)} />}
     />
   );

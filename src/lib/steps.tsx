@@ -1,6 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ComponentProps, ReactNode, useRef } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, ScrollViewInstance, View } from 'react-native';
+import { Text, tr } from './i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, font, Icon, Message, s, useTheme } from './ui';
 
@@ -15,10 +16,10 @@ export function Wizard({ titles, step, error, busy, onBack, onNext, submit, chil
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={90}>
       <View style={[s.page, { paddingVertical: 8, gap: 6 }]}>
-        <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`الخطوة ${step + 1} من ${titles.length}`}>
+        <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={tr`الخطوة ${step + 1} من ${titles.length}`}>
           {titles.map((x, i) => <View key={x} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i <= step ? t.accent : t.line }} />)}
         </View>
-        <Text style={{ color: t.muted, textAlign: 'center' }}>{`\u200Fالخطوة ${step + 1} من ${titles.length}`}</Text>
+        <Text style={{ color: t.muted, textAlign: 'center' }}>{tr`\u200Fالخطوة ${step + 1} من ${titles.length}`}</Text>
         <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 21, textAlign: 'center' }}>{titles[step]}</Text>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} ref={scroll} key={step} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">

@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Platform, Pressable, View } from 'react-native';
+import { Text, tr, rtl } from '../../lib/i18n';
 import { KINDS as KIND, Kind, Place, usePlaces } from '../../lib/data';
 import { SearchBar, Section } from '../../lib/filters';
 import { CityPicker } from '../../lib/cities';
@@ -38,7 +39,7 @@ export default function Places() {
       const { coords } = (await Location.getLastKnownPositionAsync({ maxAge: 300000 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
       setHere({ lat: coords.latitude, lng: coords.longitude });
     } catch {
-      setLocError('تعذر تحديد موقعك. تأكد من تشغيل خدمة الموقع.');
+      setLocError('تعذر تحديد موقعك. يرجى التأكد من تشغيل خدمة الموقع.');
     } finally {
       setLocating(false);
     }
@@ -52,7 +53,7 @@ export default function Places() {
 
   const shown = places?.filter((p) =>
     (!kind || p.kind === kind) && (!city || p.city === city) && (!area || p.area === area) &&
-    matches([p.name, KIND[p.kind].one, p.address, ...p.services].join(' '), q));
+    matches([p.name, KIND[p.kind].one, tr(KIND[p.kind].one), p.address, ...p.services, ...p.services.map((x) => tr(x))].join(' '), q));
   if (sort === SORTS[1]) {
     // الأعلى تقييماً، ثم الأكثر مقيّمين
     shown?.sort((a, b) => Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) || (b.rating_count ?? 0) - (a.rating_count ?? 0));
@@ -113,11 +114,11 @@ export default function Places() {
             <Text style={{ fontFamily: font.heading, fontSize: 18, color: t.text }}>{p.name}</Text>
             {p.status === 'pending' && <Text style={{ color: t.error }}>قيد المراجعة</Text>}
             {!!p.rating_count && <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Stars value={Number(p.rating_avg)} /><Text style={{ color: t.muted, fontSize: 12 }}>({p.rating_count})</Text></View>}
-            <Text style={{ color: t.muted }}>{`\u200F${[p.city, p.area, p.address].filter(Boolean).join(' • ')}`}</Text>
-            {distance(p) !== Infinity && <Text style={{ color: t.muted }}>{`\u200Fيبعد ${distance(p).toFixed(1)} كم`}</Text>}
-            {p.price_from != null && <Text style={{ color: t.primary, fontFamily: font.button }}>{`\u200F${KIND[p.kind].fee} من ${p.price_from} د.أ`}</Text>}
+            <Text style={{ color: t.muted }}>{`\u200F${[p.city, p.area, p.address].filter(Boolean).map((x) => tr(x!)).join(' • ')}`}</Text>
+            {distance(p) !== Infinity && <Text style={{ color: t.muted }}>{tr`\u200Fيبعد ${distance(p).toFixed(1)} كم`}</Text>}
+            {p.price_from != null && <Text style={{ color: t.primary, fontFamily: font.button }}>{tr`\u200F${tr(KIND[p.kind].fee)} من ${p.price_from} د.أ`}</Text>}
           </View>
-          <Ionicons name="chevron-back" size={20} color={t.muted} />
+          <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={20} color={t.muted} />
         </Pressable>
       )}
     />

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { Text } from '../lib/i18n';
 import { PetRow } from '../lib/cards';
 import { useFavorites, usePets } from '../lib/data';
 import { useSession } from '../lib/supabase';
@@ -22,7 +23,7 @@ export default function MyAds() {
       <Chips options={TABS} value={tab} onChange={setTab} />
       <Message error>{error}</Message>
       {!items && <ActivityIndicator color={t.primary} />}
-      {items?.length === 0 && <Message>{!session ? 'سجّل الدخول لعرض إعلاناتك.' : tab === TABS[1] ? 'الأرشيف فارغ.' : 'لا توجد إعلانات.'}</Message>}
+      {items?.length === 0 && <Message>{!session ? 'يرجى تسجيل الدخول لعرض إعلاناتكم.' : tab === TABS[1] ? 'الأرشيف فارغ.' : 'لا توجد إعلانات.'}</Message>}
       {items?.map((p) => (
         <View key={p.id} style={{ gap: 4 }}>
           <Text style={{ color: p.status === 'rejected' ? t.error : t.primary, fontFamily: font.button }}>{p.archived ? 'مؤرشف' : STATUS[p.status]}</Text>

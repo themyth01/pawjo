@@ -34,3 +34,16 @@ import { AREAS } from './src/lib/areas.mjs';
 assert.equal(Object.keys(AREAS).length, 12);
 assert.ok(AREAS['عمّان'].includes('تلاع العلي'));
 console.log('areas OK');
+
+import keys from './i18n-keys.cjs';
+import { translate, translateAge } from './src/lib/translate.mjs';
+import en from './src/lib/en.json' with { type: 'json' };
+assert.deepEqual(keys().filter((k) => !(k in en)), [], 'نصوص بدون ترجمة');
+for (const [k, v] of Object.entries(en)) assert.deepEqual(v.match(/\{\d\}/g)?.sort(), k.match(/\{\d\}/g)?.sort(), k);
+assert.equal(translate('سنة و6 أشهر'), '1 year and 6 months');
+assert.equal(translate('سنتين'), '2 years');
+assert.equal(translate('\u200Fعمّان'), 'Amman');
+assert.equal(translate('لولو'), 'لولو');
+assert.equal(translateAge('سنة'), '1 year');
+assert.equal(translate('سنة'), 'year');
+console.log('i18n OK');

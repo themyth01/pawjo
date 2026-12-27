@@ -1,7 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Image, Platform, Text, View, ViewInstance } from 'react-native';
+import { Image, Platform, View, ViewInstance } from 'react-native';
+import { Text } from './i18n';
 import { captureRef } from 'react-native-view-shot';
 import { supabase } from './supabase';
 import { font } from './ui';

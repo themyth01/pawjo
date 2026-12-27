@@ -16,7 +16,7 @@ export function PasswordInput({ label, value, onChange }: { label: string; value
           <IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} onPress={() => setShow(!show)} />
           {!!value && <IconButton icon={copied ? 'checkmark' : 'copy-outline'} label="نسخ كلمة المرور" onPress={() => Clipboard.setStringAsync(value).then(() => setCopied(true))} />}
         </>} />
-      {copied && <Message>تم نسخ كلمة المرور. لا تشاركها مع أحد.</Message>}
+      {copied && <Message>تم نسخ كلمة المرور. يرجى عدم مشاركتها مع أي شخص.</Message>}
     </View>
   );
 }

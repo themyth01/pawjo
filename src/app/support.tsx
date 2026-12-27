@@ -26,18 +26,18 @@ export default function Support() {
     setBusy(true); setError('');
     const { error } = await supabase.from('reports').insert({ topic, message: message.trim(), pet_id: uuid(pet), reported_user: uuid(user) });
     setBusy(false);
-    if (error) return setError('تعذر الإرسال. حاول مرة أخرى.');
+    if (error) return setError('تعذر الإرسال. يرجى المحاولة مرة أخرى.');
     setSent(true);
   }
 
-  if (sent) return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}><Message>تم استلام رسالتك، وسنراجعها. شكراً لك.</Message><Button title="رجوع" onPress={() => router.back()} /></ScrollView>;
+  if (sent) return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}><Message>تم استلام رسالتك، وسنراجعها. شكراً لكم.</Message><Button title="رجوع" onPress={() => router.back()} /></ScrollView>;
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
       <Message>{aboutAd ? 'ما سبب البلاغ عن المعلن أو الإعلان؟ لا يعلم المعلن بهوية المُبلّغ.' : 'كيف يمكننا مساعدتك؟'}</Message>
       <Chips options={topics} value={topic} onChange={setTopic} />
       <Input label="التفاصيل" value={message} onChangeText={setMessage} multiline maxLength={1000} />
       <Message error>{error}</Message>
-      <Button title={session === null && configured ? 'سجّل الدخول للإرسال' : 'إرسال'} busy={busy} onPress={send} />
+      <Button title={session === null && configured ? 'تسجيل الدخول للإرسال' : 'إرسال'} busy={busy} onPress={send} />
     </ScrollView>
   );
 }

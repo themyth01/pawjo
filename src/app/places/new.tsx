@@ -4,7 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
+import { Text, tr } from '../../lib/i18n';
 import { CityPicker } from '../../lib/cities';
 import { Kind, KINDS } from '../../lib/data';
 import { upload, useWatermark } from '../../lib/media';
@@ -40,11 +41,11 @@ export default function NewPlace() {
 
   const digits = (v: string) => v.replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[\s-]/g, '');
   function check(i: number) {
-    if (i === 0 && f.name.trim().length < 2) return 'اكتب اسم المكان.';
-    if (i === 1 && !f.address.trim()) return 'اكتب العنوان: الشارع أو أقرب معلم.';
+    if (i === 0 && f.name.trim().length < 2) return 'يرجى إدخال اسم المكان.';
+    if (i === 1 && !f.address.trim()) return 'يرجى إدخال العنوان: الشارع أو أقرب معلم.';
     if (i === 1 && f.maps.trim() && !f.maps.trim().startsWith('https://')) return 'رابط الخريطة يجب أن يبدأ بـ https://';
     // أرقام المحلات ممكن تكون أرضية، فما بنشترط 07
-    if (i === 2 && !/^\+?\d{8,14}$/.test(digits(f.phone))) return 'اكتب رقم هاتف صحيحاً.';
+    if (i === 2 && !/^\+?\d{8,14}$/.test(digits(f.phone))) return 'يرجى إدخال رقم هاتف صحيح.';
     if (i === 3 && f.price && !(Number(digits(f.price)) >= 0 && Number(digits(f.price)) < 100000)) return 'السعر رقم فقط، مثل 10.';
     return '';
   }
@@ -85,7 +86,7 @@ export default function NewPlace() {
       setDone(true);
     } catch (e) {
       if (paths.length) await supabase.storage.from('pet-photos').remove(paths);
-      setError((e as Error).message?.includes('rate_limit') ? 'لديك 3 طلبات قيد المراجعة. انتظر الموافقة عليها.' : 'تعذر إرسال الطلب. تحقق من الاتصال.');
+      setError((e as Error).message?.includes('rate_limit') ? 'لديكم 3 طلبات قيد المراجعة. يرجى انتظار الموافقة عليها.' : 'تعذر إرسال الطلب. يرجى التحقق من الاتصال.');
     } finally {
       setBusy(false);
     }
@@ -94,7 +95,7 @@ export default function NewPlace() {
   if (done) return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 30 }}>
       <Ionicons name="checkmark-circle" size={80} color={t.primary} />
-      <Message>وصلنا طلبك. سيظهر المكان للجميع بعد مراجعته.</Message>
+      <Message>تم استلام طلبكم. سيظهر المكان للجميع بعد مراجعته.</Message>
       <Button title="تم" onPress={() => router.back()} />
     </View>
   );
@@ -124,9 +125,9 @@ export default function NewPlace() {
             <Input label="رقم الهاتف (يظهر للجميع)" value={f.phone} onChangeText={set('phone')} maxLength={16} keyboardType="phone-pad" />
             <Card title="ساعات الدوام" icon="time">
               <Chips options={HOURS} value={f.hours} onChange={set('hours')} />
-              <Input label="أو اكتبها" value={f.hours} onChangeText={set('hours')} maxLength={80} />
+              <Input label="أو إدخالها يدوياً" value={f.hours} onChangeText={set('hours')} maxLength={80} />
             </Card>
-            <Input label={`${KINDS[f.kind].fee} تبدأ من (د.أ، اختياري)`} value={f.price} onChangeText={set('price')} maxLength={6} keyboardType="decimal-pad" />
+            <Input label={tr`${tr(KINDS[f.kind].fee)} تبدأ من (د.أ، اختياري)`} value={f.price} onChangeText={set('price')} maxLength={6} keyboardType="decimal-pad" />
           </>
         )}
         {step === 3 && (
@@ -138,13 +139,13 @@ export default function NewPlace() {
             <Card title="صور المكان" icon="images">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {photos.map((a) => (
-                  <Pressable key={a.uri} accessibilityRole="button" accessibilityLabel="حذف الصورة" onPress={() => setPhotos((o) => o.filter((x) => x.uri !== a.uri))}>
+                  <Pressable key={a.uri} accessibilityRole="button" accessibilityLabel={tr("حذف الصورة")} onPress={() => setPhotos((o) => o.filter((x) => x.uri !== a.uri))}>
                     <Image source={a.uri} style={{ width: 90, height: 90, borderRadius: 14 }} />
                     <Ionicons name="close-circle" size={24} color="#D93A2B" style={{ position: 'absolute', top: 2, right: 2 }} />
                   </Pressable>
                 ))}
               </View>
-              {photos.length < 8 && <Button title={`إضافة صور (${photos.length}/8)`} kind="secondary" onPress={pick} />}
+              {photos.length < 8 && <Button title={tr`إضافة صور (${photos.length}/8)`} kind="secondary" onPress={pick} />}
             </Card>
             <Text style={{ color: t.muted, textAlign: 'center' }}>يُراجع الطلب قبل النشر.</Text>
           </>

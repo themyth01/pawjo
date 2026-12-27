@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, rtl } from '../../lib/i18n';
 import { useMessages } from '../../lib/messages';
 import { useSession } from '../../lib/supabase';
 import { Button, font, Icon, s, useTheme } from '../../lib/ui';
@@ -30,11 +31,11 @@ export default function Account() {
             <Ionicons name={r.icon} size={22} color={t.primary} />
             <View style={{ flex: 1, alignItems: 'flex-start' }}><Text style={{ color: t.text, fontSize: 16 }}>{r.title}</Text></View>
             {r.url === '/messages' && !!unread && <Text style={{ color: t.onAccent, backgroundColor: t.accent, borderRadius: 11, overflow: 'hidden', minWidth: 22, textAlign: 'center' }}>{unread}</Text>}
-            <Ionicons name="chevron-back" size={18} color={t.muted} />
+            <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={t.muted} />
           </Pressable>
         ))}
       </View>
-      {session && !session.user.email && <Button title="أضف بريدك الإلكتروني (اختياري)" kind="secondary" onPress={() => router.push('/settings')} />}
+      {session && !session.user.email && <Button title="إضافة البريد الإلكتروني (اختياري)" kind="secondary" onPress={() => router.push('/settings')} />}
     </ScrollView>
   );
 }

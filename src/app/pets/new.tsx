@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, tr, trAge } from '../../lib/i18n';
 import { CityPicker } from '../../lib/cities';
 import { ageText } from '../../lib/age.mjs';
 import { MAX_BYTES, upload, useWatermark } from '../../lib/media';
@@ -96,7 +97,7 @@ export default function NewPet() {
       router.back();
     } catch {
       if (paths.length) await supabase.storage.from('pet-photos').remove(paths);
-      setError('تعذر حفظ الإعلان. تحقق من الاتصال ومن حجم الملفات (20 ميجابايت كحد أقصى للملف).');
+      setError('تعذر حفظ الإعلان. يرجى التحقق من الاتصال ومن حجم الملفات (20 ميجابايت كحد أقصى للملف).');
     } finally {
       setBusy(false);
     }
@@ -108,10 +109,10 @@ export default function NewPet() {
       <Wizard titles={STEPS} step={step} error={error} busy={busy} submit="إرسال للمراجعة" onBack={() => { setError(''); setStep(step - 1); }} onNext={next}>
         {step === 0 && (
           <>
-            <Pressable accessibilityRole="button" accessibilityLabel="إضافة صور أو فيديو" onPress={pick} disabled={media.length >= LIMIT}
+            <Pressable accessibilityRole="button" accessibilityLabel={tr("إضافة صور أو فيديو")} onPress={pick} disabled={media.length >= LIMIT}
               style={{ alignItems: 'center', gap: 8, padding: 28, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: t.primary, backgroundColor: t.card }}>
               <Ionicons name="camera" size={44} color={t.accent} />
-              <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 18 }}>{`\u200Fإضافة صور أو فيديو (${media.length}/${LIMIT})`}</Text>
+              <Text style={{ color: t.text, fontFamily: font.heading, fontSize: 18 }}>{tr`\u200Fإضافة صور أو فيديو (${media.length}/${LIMIT})`}</Text>
               <Text style={{ color: t.muted, textAlign: 'center' }}>صورة واضحة بإضاءة جيدة تزيد فرصة التبني.</Text>
             </Pressable>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -120,7 +121,7 @@ export default function NewPet() {
                   {a.type === 'video'
                     ? <View style={{ width: 100, height: 100, borderRadius: 14, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="videocam" size={30} color="#fff" /></View>
                     : <Image source={a.uri} style={{ width: 100, height: 100, borderRadius: 14 }} />}
-                  <Pressable accessibilityRole="button" accessibilityLabel="حذف" onPress={() => setMedia((o) => o.filter((x) => x.uri !== a.uri))} style={{ position: 'absolute', top: 2, right: 2 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={tr("حذف")} onPress={() => setMedia((o) => o.filter((x) => x.uri !== a.uri))} style={{ position: 'absolute', top: 2, right: 2 }}>
                     <Ionicons name="close-circle" size={26} color="#D93A2B" />
                   </Pressable>
                 </View>
@@ -136,7 +137,7 @@ export default function NewPet() {
             <Input label="الاسم" value={f.name} onChangeText={set('name')} maxLength={40} />
             <Input label="العمر" value={f.age} onChangeText={set('age')} maxLength={3} keyboardType="number-pad" placeholder="مثال: 3" />
             <Chips options={['شهر', 'سنة']} value={f.unit} onChange={set('unit')} />
-            <Input label={`الوصف (${f.description.length}/500)`} placeholder="طباعه، عاداته، وسبب عرضه للتبني" value={f.description} onChangeText={set('description')} maxLength={500} multiline />
+            <Input label={tr`الوصف (${f.description.length}/500)`} placeholder="طباعه، عاداته، وسبب عرضه للتبني" value={f.description} onChangeText={set('description')} maxLength={500} multiline />
           </>
         )}
         {step === 2 && (
@@ -157,7 +158,7 @@ export default function NewPet() {
             </Card>
             <Input label="رقم الواتساب (لا يظهر للزوار)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
             <Card title="مراجعة سريعة" icon="eye">
-              <Text style={{ color: t.text, lineHeight: 26 }}>{`\u200F${f.name.trim()} • ${f.type} • ${f.sex} • ${ageText(ageMonths())}\n\u200F${[f.city, f.area].filter(Boolean).join('، ')} • ${media.length} ملفات`}</Text>
+              <Text style={{ color: t.text, lineHeight: 26 }}>{tr`\u200F${f.name.trim()} • ${tr(f.type)} • ${tr(f.sex)} • ${trAge(ageText(ageMonths()))}\n\u200F${[f.city, f.area].filter(Boolean).map((x) => tr(x)).join(tr('، '))} • ${media.length} ملفات`}</Text>
             </Card>
             <Message>يُراجع الإعلان قبل نشره. بيع الحيوانات ممنوع.</Message>
           </>

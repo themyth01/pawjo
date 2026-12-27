@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Text, tr } from './i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AREAS, OTHER } from './areas.mjs';
 import { CITIES, font, useTheme } from './ui';
@@ -35,14 +36,14 @@ export function CityPicker({ city, area = '', onCity, onArea, allowAll = true }:
       {!!city && !!onArea && (
         <Pressable accessibilityRole="button" onPress={() => setOpen('area')}
           style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderWidth: 1, borderColor: t.line, borderRadius: 14, backgroundColor: t.card }}>
-          <Text style={{ color: t.text, fontSize: 16 }}>{`\u200Fالمنطقة: ${area || (allowAll ? 'كل المناطق' : 'اختر')}`}</Text>
+          <Text style={{ color: t.text, fontSize: 16 }}>{tr`\u200Fالمنطقة: ${tr(area || (allowAll ? 'كل المناطق' : 'اختر'))}`}</Text>
           <Ionicons name="chevron-down" size={18} color={t.primary} />
         </Pressable>
       )}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen('')}>
-        <Pressable accessibilityLabel="إغلاق" onPress={() => setOpen('')} style={{ flex: 1, backgroundColor: '#0007' }} />
+        <Pressable accessibilityLabel={tr("إغلاق")} onPress={() => setOpen('')} style={{ flex: 1, backgroundColor: '#0007' }} />
         <View style={{ height: '70%', backgroundColor: t.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 16, paddingBottom: bottom }}>
-          <Text style={{ fontFamily: font.heading, fontSize: 19, color: t.text, textAlign: 'center', paddingBottom: 8 }}>{open === 'city' ? 'اختر المدينة' : `\u200Fمناطق ${city}`}</Text>
+          <Text style={{ fontFamily: font.heading, fontSize: 19, color: t.text, textAlign: 'center', paddingBottom: 8 }}>{open === 'city' ? 'اختر المدينة' : tr`\u200Fمناطق ${tr(city)}`}</Text>
           <ScrollView showsVerticalScrollIndicator={false} overScrollMode="never">
             {items.map((x) => (
               <Pressable key={x || 'all'} accessibilityRole="button" accessibilityState={{ selected: value === x }}

@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Share, View } from 'react-native';
+import { Text, tr, trAge, rtl } from '../../lib/i18n';
 import { petImage, petImages, SAMPLE_PETS, useFavorites } from '../../lib/data';
 import { isVideo, Video } from '../../lib/media';
 import { Advertiser } from '../../lib/profile';
@@ -32,12 +33,12 @@ export default function PetDetails() {
     setError('');
     if (via === 'chat') { if (session.user.id !== pet!.owner) router.push(`/chat/${id}?with=${pet!.owner}`); return; }
     const { data: number, error: failed } = await supabase.rpc('get_contact', { p_pet: id });
-    if (failed?.message.includes('rate_limit')) return setError('بلغت الحد اليومي لأرقام التواصل. حاول غداً أو أرسل رسالة داخل التطبيق.');
-    if (!number) return setError('تعذر جلب رقم التواصل. حاول مرة أخرى.');
+    if (failed?.message.includes('rate_limit')) return setError('تم بلوغ الحد اليومي لأرقام التواصل. يرجى المحاولة غداً أو إرسال رسالة داخل التطبيق.');
+    if (!number) return setError('تعذر جلب رقم التواصل. يرجى المحاولة مرة أخرى.');
     const data = { phone: number as string };
     setPhone(data.phone);
     const url = via === 'tel' ? `tel:+${data.phone}`
-      : `https://wa.me/${data.phone}?text=${encodeURIComponent('مرحباً، اطلعت على إعلان ' + pet!.name + ' في PawJo وأرغب بتبنيه')}`;
+      : `https://wa.me/${data.phone}?text=${encodeURIComponent(tr`مرحباً، اطلعت على إعلان ${pet!.name} في PawJo وأرغب بتبنيه`)}`;
     Linking.openURL(url).catch(() => setError('تعذر فتح التطبيق. الرقم ظاهر أدناه.'));
   }
 
@@ -48,14 +49,14 @@ export default function PetDetails() {
 
   async function archive() {
     const { error } = await supabase.rpc('set_archived', { p_id: id, p_archived: !pet!.archived });
-    if (error) return setError('تعذر تحديث الإعلان. حاول مرة أخرى.');
+    if (error) return setError('تعذر تحديث الإعلان. يرجى المحاولة مرة أخرى.');
     router.back();
   }
 
   async function remove() {
     if (!confirmDelete) return setConfirmDelete(true);
     const { data, error } = await supabase.from('pets').delete().eq('id', id).select();
-    if (error || !data?.length) return setError('تعذر حذف الإعلان. حاول مرة أخرى.');
+    if (error || !data?.length) return setError('تعذر حذف الإعلان. يرجى المحاولة مرة أخرى.');
     const files = [pet!.photo_path, ...(pet!.extra_photos ?? [])].filter(Boolean) as string[];
     if (files.length) await supabase.storage.from('pet-photos').remove(files);
     router.back();
@@ -75,17 +76,17 @@ export default function PetDetails() {
           {typeof images[photo] === 'string' && isVideo(images[photo] as string)
             ? <Video key={String(images[photo])} uri={images[photo] as string} />
             : <Image source={images[photo] ?? petImage(pet)} contentFit={images.length ? 'cover' : 'contain'} transition={200} style={{ width: '100%', aspectRatio: 1.2, borderRadius: 24 }} accessibilityLabel={pet.name} />}
-          <Pressable accessibilityRole="button" accessibilityLabel={fav ? 'إزالة من المفضلة' : 'أضف للمفضلة'} onPress={() => toggle(pet.id)} style={[round, { position: 'absolute', top: 10, right: 10 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr(fav ? 'إزالة من المفضلة' : 'أضف للمفضلة')} onPress={() => toggle(pet.id)} style={[round, { position: 'absolute', top: 10, right: 10 }]}>
             <Ionicons name={fav ? 'heart' : 'heart-outline'} size={22} color={fav ? '#D93A2B' : '#0F5132'} />
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="مشاركة" onPress={() => Share.share({ message: `${pet.name} (${pet.age}، ${pet.city}) متاح للتبني على PawJo` }).catch(() => setError('المشاركة غير متاحة.'))} style={[round, { position: 'absolute', top: 10, left: 10 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr("مشاركة")} onPress={() => Share.share({ message: tr`${pet.name} (${trAge(pet.age)}، ${tr(pet.city)}) متاح للتبني على PawJo` }).catch(() => setError('المشاركة غير متاحة.'))} style={[round, { position: 'absolute', top: 10, left: 10 }]}>
             <Ionicons name="share-social" size={22} color="#0F5132" />
           </Pressable>
         </View>
         {images.length > 1 && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {images.map((src, i) => (
-              <Pressable key={i} accessibilityRole="button" accessibilityLabel={`صورة ${i + 1}`} onPress={() => setPhoto(i)} style={{ borderWidth: 2, borderRadius: 14, borderColor: i === photo ? t.primary : 'transparent' }}>
+              <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr`صورة ${i + 1}`} onPress={() => setPhoto(i)} style={{ borderWidth: 2, borderRadius: 14, borderColor: i === photo ? t.primary : 'transparent' }}>
                 {typeof src === 'string' && isVideo(src)
                   ? <View style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={24} color="#fff" /></View>
                   : <Image source={src} style={{ width: 56, height: 56, borderRadius: 12 }} />}
@@ -96,7 +97,7 @@ export default function PetDetails() {
         <Text style={{ fontFamily: font.heading, fontSize: 28, color: t.text }}>{pet.name}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="location" size={15} color={t.muted} />
-          <Text style={{ color: t.muted, fontSize: 16 }}>{`\u200F${pet.age} • ${pet.sex} • ${[pet.city, pet.area].filter(Boolean).join('، ')}`}</Text>
+          <Text style={{ color: t.muted, fontSize: 16 }}>{`${rtl ? '\u200F' : ''}${trAge(pet.age)} • ${tr(pet.sex)} • ${[pet.city, pet.area].filter(Boolean).map((x) => tr(x!)).join(tr('، '))}`}</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {badges.map((b) => <Text key={b} style={{ color: t.primary, fontFamily: font.button, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6 }}>{b}</Text>)}
@@ -104,7 +105,7 @@ export default function PetDetails() {
         {!!pet.description && <Card title="الوصف" icon="information-circle"><Text style={{ color: t.text, fontSize: 16, lineHeight: 26 }}>{pet.description}</Text></Card>}
         {(!!pet.health_conditions?.length || !!pet.health_notes) && (
           <Card title="ملاحظات صحية" icon="medkit">
-            {!!pet.health_conditions?.length && <Text style={{ color: t.error, fontFamily: font.button }}>{`\u200F${pet.health_conditions.join('، ')}`}</Text>}
+            {!!pet.health_conditions?.length && <Text style={{ color: t.error, fontFamily: font.button }}>{`\u200F${pet.health_conditions.map((x) => tr(x)).join(tr('، '))}`}</Text>}
             {!!pet.health_notes && <Text style={{ color: t.text, lineHeight: 24 }}>{pet.health_notes}</Text>}
           </Card>
         )}
@@ -120,10 +121,10 @@ export default function PetDetails() {
               <Button title={confirmDelete ? 'تأكيد الحذف' : 'حذف'} kind="secondary" onPress={remove} style={{ flex: 1 }} />
             </>
           : <>
-              <Pressable accessibilityRole="button" accessibilityLabel="اتصال" onPress={() => contact('tel')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr("اتصال")} onPress={() => contact('tel')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="call" size={22} color={t.primary} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="رسالة داخل التطبيق" onPress={() => contact('chat')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr("رسالة داخل التطبيق")} onPress={() => contact('chat')} style={{ width: 50, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="chatbubble-ellipses" size={22} color={t.primary} />
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => contact('wa')} style={{ flex: 1, height: 50, borderRadius: 16, backgroundColor: t.accent, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}>

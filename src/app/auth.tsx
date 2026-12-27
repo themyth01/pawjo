@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, useColorScheme, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, useColorScheme, View } from 'react-native';
+import { Text, tr } from '../lib/i18n';
 import { PasswordInput, weakPassword } from '../lib/password';
 import { jordanPhone } from '../lib/phone.mjs';
 import { configured, supabase } from '../lib/supabase';
@@ -30,10 +31,10 @@ export default function Auth() {
 
   function invalid() {
     const mail = /^\S+@\S+\.\S+$/.test(email.trim());
-    if (mode === 'login' && !mail && !jordanPhone(email)) return 'اكتب رقم هاتفك (07XXXXXXXX) أو بريدك.';
+    if (mode === 'login' && !mail && !jordanPhone(email)) return 'يرجى إدخال رقم الهاتف (07XXXXXXXX) أو البريد الإلكتروني.';
     if ((mode === 'forgot' || mode === 'code') && !mail) return 'يرجى كتابة بريد إلكتروني صحيح.';
     if (mode === 'forgot') return '';
-    if (mode === 'login') return password ? '' : 'اكتب كلمة المرور.';
+    if (mode === 'login') return password ? '' : 'يرجى إدخال كلمة المرور.';
     if (weakPassword(password)) return weakPassword(password);
     if (mode === 'signup') {
       if (!name.trim()) return 'الاسم مطلوب.';
@@ -41,7 +42,7 @@ export default function Auth() {
       if (password !== confirm) return 'كلمتا المرور غير متطابقتين.';
       if (!agreed) return 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية.';
     }
-    if (mode === 'code' && !code.trim()) return 'يرجى كتابة الرمز المرسل إليك.';
+    if (mode === 'code' && !code.trim()) return 'يرجى إدخال الرمز المرسل إليكم.';
     return '';
   }
 
@@ -54,23 +55,23 @@ export default function Auth() {
     try {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword(mail.includes('@') ? { email: mail, password } : { phone: '+' + jordanPhone(mail), password });
-        if (error) return setError('تعذر تسجيل الدخول. تحقق من رقم الهاتف أو البريد وكلمة المرور.');
+        if (error) return setError('تعذر تسجيل الدخول. يرجى التحقق من رقم الهاتف أو البريد وكلمة المرور.');
         await supabase.auth.signOut({ scope: 'others' }); // جهاز واحد لكل حساب
         done();
       } else if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({ phone: '+' + jordanPhone(phone), password, options: { data: { name: name.trim(), phone: jordanPhone(phone) } } });
         if (error) return setError('تعذر إنشاء الحساب. قد يكون رقم الهاتف مستخدماً.');
         if (data.session) return done();
-        go('login'); setInfo('تم إنشاء الحساب. سجّل الدخول.');
+        go('login'); setInfo('تم إنشاء الحساب. يرجى تسجيل الدخول.');
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(mail);
-        if (error) return setError('تعذر إرسال الرمز. حاول لاحقاً.');
-        go('code'); setInfo('إذا كان البريد مسجّلاً فسيصلك رمز.');
+        if (error) return setError('تعذر إرسال الرمز. يرجى المحاولة لاحقاً.');
+        go('code'); setInfo('إذا كان البريد مسجّلاً فسيصلكم رمز.');
       } else {
         const v = await supabase.auth.verifyOtp({ email: mail, token: code.trim(), type: 'recovery' });
         if (v.error) return setError('الرمز غير صحيح أو انتهت صلاحيته.');
         const u = await supabase.auth.updateUser({ password });
-        if (u.error) return setError('تعذر تغيير كلمة المرور. جرّب كلمة مختلفة.');
+        if (u.error) return setError('تعذر تغيير كلمة المرور. يرجى اختيار كلمة مختلفة.');
         await supabase.auth.signOut({ scope: 'others' });
         done();
       }
@@ -80,8 +81,8 @@ export default function Auth() {
   }
 
   const title = { login: 'تسجيل الدخول', signup: 'إنشاء حساب', forgot: 'أرسل رمز الاستعادة', code: 'غيّر كلمة المرور' }[mode];
-  const heading = { login: 'أهلاً بعودتك', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
-  const sub = { login: 'سجّل الدخول للتواصل وإضافة إعلاناتك', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'للحسابات التي أضافت بريداً: سنرسل رمزاً إليه', code: 'اكتب الرمز المرسل إليك' }[mode];
+  const heading = { login: 'مرحباً بعودتكم', signup: 'انضم إلى عائلة PawJo', forgot: 'استعادة كلمة المرور', code: 'كلمة مرور جديدة' }[mode];
+  const sub = { login: 'يرجى تسجيل الدخول للتواصل وإضافة الإعلانات', signup: 'وابدأ رحلتك مع الحيوانات الأليفة', forgot: 'للحسابات التي أضافت بريداً: سنرسل رمزاً إليه', code: 'يرجى إدخال الرمز المرسل إليكم' }[mode];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
@@ -109,7 +110,7 @@ export default function Auth() {
         {mode === 'login' && <Text accessibilityRole="button" onPress={() => go('forgot')} style={{ color: t.primary, fontFamily: font.button, paddingVertical: 4 }}>هل نسيت كلمة المرور؟</Text>}
         {mode === 'signup' && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable accessibilityRole="checkbox" accessibilityLabel="أوافق على شروط الاستخدام وسياسة الخصوصية" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)}>
+            <Pressable accessibilityRole="checkbox" accessibilityLabel={tr("أوافق على شروط الاستخدام وسياسة الخصوصية")} accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)}>
               <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={26} color={t.primary} />
             </Pressable>
             <Text style={{ color: t.text, flex: 1 }}>أوافق على <Text accessibilityRole="link" onPress={() => router.push('/terms')} style={{ color: t.primary, textDecorationLine: 'underline' }}>شروط الاستخدام</Text> و<Text accessibilityRole="link" onPress={() => router.push('/privacy')} style={{ color: t.primary, textDecorationLine: 'underline' }}>سياسة الخصوصية</Text></Text>

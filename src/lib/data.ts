@@ -48,7 +48,7 @@ export function usePets() {
     if (!configured) return;
     // shortcut: آخر 200 إعلان والفلترة على الجهاز؛ لما يكثروا بدها صفحات وبحث بالسيرفر
     const { data, error } = await supabase.from('pets').select('*').order('created_at', { ascending: false }).limit(200);
-    setError(error ? 'تعذر تحميل الإعلانات. تحقق من الاتصال ثم اسحب للتحديث.' : '');
+    setError(error ? 'تعذر تحميل الإعلانات. يرجى التحقق من الاتصال ثم السحب للتحديث.' : '');
     setPets((old) => (data as Pet[] | null) ?? old ?? []);
     // المنشور فقط: إعلاناتي المعلّقة ما بتنحفظ على الجهاز
     if (data) AsyncStorage.setItem('cache:pets', JSON.stringify((data as Pet[]).filter((p) => p.status === 'approved')));

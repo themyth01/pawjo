@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Text, tr } from './i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from './supabase';
 import { font, Icon, useTheme } from './ui';
@@ -39,7 +40,7 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
             ))}
           </ScrollView>
         </View>
-        <Pressable accessibilityLabel="إغلاق القائمة" onPress={onClose} style={{ flex: 1, backgroundColor: '#0007' }} />
+        <Pressable accessibilityLabel={tr("إغلاق القائمة")} onPress={onClose} style={{ flex: 1, backgroundColor: '#0007' }} />
       </View>
     </Modal>
   );

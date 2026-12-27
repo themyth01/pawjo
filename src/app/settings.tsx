@@ -1,13 +1,23 @@
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Switch, View } from 'react-native';
+import { Lang, lang, setLang, Text, tr } from '../lib/i18n';
 import { CityPicker } from '../lib/cities';
 import { PasswordInput, weakPassword } from '../lib/password';
+import { allowed, NotifyKind, setAllowed } from '../lib/messages';
+import { NotifyPrompt } from '../lib/permissions';
 import { supabase, useSession } from '../lib/supabase';
 import { Button, Card, Chips, getThemeMode, Input, Message, s, setThemeMode, ThemeMode, useTheme } from '../lib/ui';
 
 const MODES: [ThemeMode, string][] = [['system', 'حسب الجهاز'], ['light', 'فاتح'], ['dark', 'داكن']];
+const LANGS: [Lang, string][] = [['ar', 'العربية'], ['en', 'English']];
+const NOTES: [NotifyKind, string, string][] = [
+  ['messages', 'رسائل التبني', 'إشعار عند وصول رسالة من صاحب إعلان أو من مهتم بالتبني.'],
+  ['app', 'إشعارات التطبيق', 'أخبار PawJo وإعلاناته.'],
+  ['shops', 'المحلات والعيادات', 'عروض المحلات والعيادات.'],
+  ['reminders', 'التذكيرات', 'تذكير أسبوعي بتصفّح إعلانات التبني.'],
+];
 type Note = { text: string; error?: boolean };
 
 export default function Settings() {
@@ -15,7 +25,7 @@ export default function Settings() {
   const session = useSession();
   const me = session?.user.id;
   const [mode, setMode] = useState<ThemeMode>('system');
-  const [promos, setPromos] = useState(true);
+  const [notes, setNotes] = useState<Record<NotifyKind, boolean>>({ messages: true, app: true, shops: true, reminders: true });
   const [p, setP] = useState({ name: '', gender: '', city: '', phone: '' });
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState({ forEmail: '', current: '', next: '', confirm: '' });
@@ -27,7 +37,7 @@ export default function Settings() {
 
   useEffect(() => {
     getThemeMode().then(setMode);
-    AsyncStorage.getItem('promos').then((v) => setPromos(v !== 'off'));
+    NOTES.forEach(([k]) => allowed(k).then((on) => setNotes((o) => ({ ...o, [k]: on }))));
   }, []);
   useEffect(() => {
     if (!me) return;
@@ -48,7 +58,7 @@ export default function Settings() {
     if (!p.name.trim()) return say('profile', 'الاسم مطلوب.', true);
     const a = await supabase.from('profiles').update({ name: p.name.trim() }).eq('id', me!);
     const b = await supabase.from('profile_private').update({ gender: p.gender, city: p.city }).eq('id', me!);
-    if (a.error || b.error) return say('profile', 'تعذر الحفظ. حاول مرة أخرى.', true);
+    if (a.error || b.error) return say('profile', 'تعذر الحفظ. يرجى المحاولة مرة أخرى.', true);
     await supabase.auth.updateUser({ data: { name: p.name.trim() } });
     say('profile', 'تم حفظ البيانات.');
   });
@@ -72,7 +82,7 @@ export default function Settings() {
   });
 
   const deleteAccount = () => run('delete', async () => {
-    if (!confirmDelete) { setConfirmDelete(true); return say('delete', 'سيُحذف حسابك وإعلاناتك ورسائلك نهائياً. اضغط مرة أخرى للتأكيد.', true); }
+    if (!confirmDelete) { setConfirmDelete(true); return say('delete', 'سيُحذف حسابك وإعلاناتك ورسائلك نهائياً. يرجى الضغط مرة أخرى للتأكيد.', true); }
     const { data } = await supabase.storage.from('pet-photos').list(me!, { limit: 1000 });
     if (data?.length) await supabase.storage.from('pet-photos').remove(data.map((f) => `${me}/${f.name}`));
     const chat = await supabase.storage.from('chat-media').list(me!, { limit: 1000 });
@@ -89,11 +99,21 @@ export default function Settings() {
         <Card title="المظهر" icon="contrast">
           <Chips options={MODES.map((m) => m[1])} value={MODES.find((m) => m[0] === mode)![1]} onChange={(label) => { const next = MODES.find((m) => m[1] === label)![0]; setMode(next); setThemeMode(next); }} />
         </Card>
+        <Card title="اللغة" icon="language">
+          <Chips options={LANGS.map((l) => l[1])} value={LANGS.find((l) => l[0] === lang)![1]} onChange={(label) => { const next = LANGS.find((l) => l[1] === label)![0]; if (next !== lang) setLang(next); }} />
+          <Text style={{ color: t.muted, fontSize: 13 }}>يُعاد تشغيل التطبيق عند تغيير اللغة.</Text>
+        </Card>
         <Card title="الإشعارات" icon="notifications">
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: t.text, fontSize: 16 }}>إشعارات العروض</Text>
-            <Switch accessibilityLabel="إشعارات العروض" value={promos} onValueChange={(v) => { setPromos(v); AsyncStorage.setItem('promos', v ? 'on' : 'off'); }} />
-          </View>
+          <NotifyPrompt />
+          {NOTES.map(([kind, title, hint]) => (
+            <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1, alignItems: 'flex-start' }}>
+                <Text style={{ color: t.text, fontSize: 16 }}>{title}</Text>
+                <Text style={{ color: t.muted, fontSize: 13 }}>{hint}</Text>
+              </View>
+              <Switch accessibilityLabel={tr(title)} value={notes[kind]} onValueChange={(on) => { setNotes((o) => ({ ...o, [kind]: on })); setAllowed(kind, on).catch(() => {}); }} />
+            </View>
+          ))}
         </Card>
         <Card title="الدعم والقوانين" icon="help-buoy">
           <Button title="الإبلاغ والدعم" kind="secondary" onPress={() => router.push('/support')} />
@@ -106,12 +126,12 @@ export default function Settings() {
               <Input label="اسم المستخدم" value={p.name} onChangeText={(name) => setP({ ...p, name })} maxLength={40} />
               <Chips options={['ذكر', 'أنثى']} value={p.gender} onChange={(gender) => setP({ ...p, gender })} />
               <CityPicker allowAll={false} city={p.city} onCity={(city) => setP((o) => ({ ...o, city }))} />
-              {!!p.phone && <Text style={{ color: t.muted }}>{`\u200Fرقم الهاتف: ${p.phone} (لا يظهر للآخرين)`}</Text>}
+              {!!p.phone && <Text style={{ color: t.muted }}>{tr`\u200Fرقم الهاتف: ${p.phone} (لا يظهر للآخرين)`}</Text>}
               {msg('profile')}
               <Button title="حفظ البيانات" busy={busy === 'profile'} onPress={saveProfile} />
             </Card>
             <Card title="البريد الإلكتروني (اختياري)" icon="mail">
-              <Message>{session.user.email ? `\u200F${session.user.email}` : 'أضف بريدك لتتمكن من استعادة كلمة المرور.'}</Message>
+              <Message>{session.user.email ? `\u200F${session.user.email}` : 'يرجى إضافة البريد الإلكتروني لتتمكنوا من استعادة كلمة المرور.'}</Message>
               <Input icon="mail-outline" label="البريد الإلكتروني" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
               <PasswordInput label="كلمة المرور الحالية" value={pw.forEmail} onChange={(forEmail) => setPw({ ...pw, forEmail })} />
               {msg('email')}

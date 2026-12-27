@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text, tr } from '../lib/i18n';
 import { PetRow } from '../lib/cards';
 import { KINDS, useFavorites, usePets, usePlaces } from '../lib/data';
 import { Section } from '../lib/filters';
@@ -17,7 +18,7 @@ export default function Search() {
   const { favs, toggle } = useFavorites();
   const has = !!q.trim();
   const foundPets = has ? pets?.filter((p) => p.status === 'approved' && matches(petText(p), q)) : [];
-  const foundPlaces = has ? places?.filter((p) => matches([p.name, KINDS[p.kind].one, p.city, p.address, ...p.services].join(' '), q)) : [];
+  const foundPlaces = has ? places?.filter((p) => matches([p.name, KINDS[p.kind].one, tr(KINDS[p.kind].one), p.city, tr(p.city), p.address, ...p.services, ...p.services.map((x) => tr(x))].join(' '), q)) : [];
   const hints: string[] = suggest(q, CITIES);
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
@@ -25,7 +26,7 @@ export default function Search() {
       {!!hints.length && <Chips options={hints} value="" onChange={setQ} />}
       <Message error>{error || placesError}</Message>
       {(!foundPets || !foundPlaces) && <ActivityIndicator color={t.primary} />}
-      {has && foundPets?.length === 0 && foundPlaces?.length === 0 && <Message>لا توجد نتائج. جرّب كلمة أخرى.</Message>}
+      {has && foundPets?.length === 0 && foundPlaces?.length === 0 && <Message>لا توجد نتائج. يرجى البحث بكلمة أخرى.</Message>}
       {!!foundPlaces?.length && (
         <Section title="العيادات والمحلات والخدمات">
           {foundPlaces.map((p) => (

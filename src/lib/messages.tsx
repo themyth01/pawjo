@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
+import { tr } from './i18n';
 import { configured, supabase, useSession } from './supabase';
 
 export type Msg = { id: string; pet_id: string; sender: string; recipient: string; sender_name: string; body: string; created_at: string; read_at: string | null; media?: string | null };
@@ -17,12 +18,32 @@ if (native) {
   });
 }
 
+export type NotifyKind = 'messages' | 'app' | 'shops' | 'reminders';
+export const allowed = async (kind: NotifyKind) => (await AsyncStorage.getItem('notify.' + kind)) !== 'off';
+export async function setAllowed(kind: NotifyKind, on: boolean) {
+  await AsyncStorage.setItem('notify.' + kind, on ? 'on' : 'off');
+  if (kind === 'reminders') await syncReminder();
+}
+
+/** تذكير أسبوعي (الجمعة 6 مساءً). بينجدول على الجهاز، فبيوصل حتى والتطبيق مسكّر */
+async function syncReminder() {
+  if (!native) return;
+  await Notifications.cancelScheduledNotificationAsync('reminder');
+  if (!(await allowed('reminders')) || !(await Notifications.getPermissionsAsync()).granted) return;
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'reminder',
+    content: { title: 'PawJo', body: tr('ندعوكم لتصفّح أحدث إعلانات التبني.'), sound: 'meow.wav', data: { url: '/pets' } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 6, hour: 18, minute: 0, channelId: 'meow' },
+  });
+}
+
 /** قناة أندرويد وإذن الإشعارات. القناة لازم تنعمل قبل طلب الإذن على أندرويد 13+ */
 export async function setupNotifications() {
   if (!native) return false;
-  await Notifications.setNotificationChannelAsync('meow', { name: 'الرسائل والعروض', importance: Notifications.AndroidImportance.HIGH, sound: 'meow.wav' });
-  const { granted } = await Notifications.getPermissionsAsync();
-  return granted || (await Notifications.requestPermissionsAsync()).granted;
+  await Notifications.setNotificationChannelAsync('meow', { name: tr('الرسائل والعروض'), importance: Notifications.AndroidImportance.HIGH, sound: 'meow.wav' });
+  const granted = (await Notifications.getPermissionsAsync()).granted || (await Notifications.requestPermissionsAsync()).granted;
+  if (granted) await syncReminder();
+  return granted;
 }
 
 async function notify(title: string, body: string, url = '') {
@@ -33,12 +54,15 @@ async function notify(title: string, body: string, url = '') {
 }
 
 // العروض: بنفحص عند فتح التطبيق بس، عشان ما ناخد اتصال Realtime من كل زائر
+// رابط /places/… يعني إعلان محل أو عيادة، وغيره إعلان من التطبيق
 async function checkPromo() {
-  if (!configured || !native || (await AsyncStorage.getItem('promos')) === 'off') return;
-  const { data } = await supabase.from('ads').select('id,title,subtitle,link').eq('notify', true).order('created_at', { ascending: false }).limit(1);
-  const ad = data?.[0];
-  if (!ad || (await AsyncStorage.getItem('lastPromo')) === ad.id) return;
-  if (await notify(ad.title, ad.subtitle, ad.link)) await AsyncStorage.setItem('lastPromo', ad.id);
+  if (!configured || !native) return;
+  const { data } = await supabase.from('ads').select('id,title,subtitle,link').eq('notify', true).order('created_at', { ascending: false }).limit(10);
+  for (const ad of data ?? []) {
+    if (!(await allowed(ad.link.startsWith('/places') ? 'shops' : 'app'))) continue;
+    if ((await AsyncStorage.getItem('lastPromo')) !== ad.id && (await notify(ad.title, ad.subtitle, ad.link))) await AsyncStorage.setItem('lastPromo', ad.id);
+    return;
+  }
 }
 
 const Ctx = createContext<{ messages: Msg[]; unread: number; me?: string; error: string; add: (m: Msg) => void; reload: () => void }>({ messages: [], unread: 0, error: '', add: () => {}, reload: () => {} });
@@ -53,12 +77,13 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     if (!configured || !me) return;
     // shortcut: آخر 500 رسالة بالذاكرة؛ لما يكثروا بدها صفحات لكل محادثة
     const { data, error } = await supabase.from('messages').select('*').order('created_at', { ascending: false }).limit(500);
-    setError(error ? 'تعذر تحميل الرسائل.' : '');
+    setError(error ? tr('تعذر تحميل الرسائل.') : '');
     if (data) setMessages((data as Msg[]).reverse());
   }, [me]);
 
   useEffect(() => {
     checkPromo().catch(() => {});
+    syncReminder().catch(() => {});
     const state = AppState.addEventListener('change', (s) => { if (s === 'active') checkPromo().catch(() => {}); });
     return () => state.remove();
   }, []);
@@ -74,7 +99,7 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
         const m = row as Msg;
         add(m);
         const key = `${m.pet_id}|${m.sender}`;
-        if (openChat !== key) notify(m.sender_name || 'رسالة جديدة', m.body || 'أرسل لك مرفقاً', `/chat/${m.pet_id}?with=${m.sender}`);
+        if (openChat !== key) allowed('messages').then((on) => on && notify(m.sender_name || tr('رسالة جديدة'), m.body || tr('أرسل لك مرفقاً'), `/chat/${m.pet_id}?with=${m.sender}`));
       })
       .subscribe();
     const state = AppState.addEventListener('change', (s) => { if (s === 'active') reload(); });

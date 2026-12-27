@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { Text, tr } from '../../lib/i18n';
 import { PetRow } from '../../lib/cards';
 import { useFavorites } from '../../lib/data';
 import { memberSince, Rating, useProfile } from '../../lib/profile';
@@ -34,7 +35,7 @@ export default function User() {
   async function rate(stars: number) {
     setError('');
     const { error } = await supabase.from('ratings').upsert({ rater: me, target: id, stars }, { onConflict: 'rater,target' });
-    if (error) return setError('تعذر حفظ التقييم. حاول مرة أخرى.');
+    if (error) return setError('تعذر حفظ التقييم. يرجى المحاولة مرة أخرى.');
     setMine(stars); load();
   }
 
@@ -46,7 +47,7 @@ export default function User() {
         <Ionicons name="person-circle" size={96} color={t.primary} />
         <Text style={{ fontFamily: font.heading, fontSize: 24, color: t.text }}>{profile.name || 'مستخدم'}</Text>
         <Rating profile={profile} />
-        <Text style={{ color: t.muted }}>{`\u200F${memberSince(profile.created_at)} • ${ads.length} إعلان`}</Text>
+        <Text style={{ color: t.muted }}>{tr`\u200F${memberSince(profile.created_at)} • ${ads.length} إعلان`}</Text>
       </View>
       {me !== id && (
         <Card title="تقييمك" icon="star">

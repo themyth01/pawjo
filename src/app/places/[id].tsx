@@ -3,7 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { ActivityIndicator, Linking, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, View } from 'react-native';
+import { Text, tr } from '../../lib/i18n';
 import { KINDS, usePlaces } from '../../lib/data';
 import { upload, useWatermark } from '../../lib/media';
 import { photoUrl, supabase, useSession } from '../../lib/supabase';
@@ -82,13 +83,13 @@ export default function PlaceDetails() {
       {stage}
       {gallery.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-          {gallery.map((x) => <Image key={x} source={photoUrl(x)} transition={200} style={{ width: 220, height: 160, borderRadius: 18 }} accessibilityLabel={`صورة من ${p.name}`} />)}
+          {gallery.map((x) => <Image key={x} source={photoUrl(x)} transition={200} style={{ width: 220, height: 160, borderRadius: 18 }} accessibilityLabel={tr`صورة من ${p.name}`} />)}
         </ScrollView>
       )}
       {!!me && p.owner === me && gallery.length < 8 && <Button title="إضافة صور للمكان" kind="secondary" busy={busy} onPress={() => addPhotos(gallery)} />}
       {card('التقييم', 'star', (
         <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 8 }}>
-          <Text style={{ color: t.muted }}>{count ? `\u200F${avg.toFixed(1)} من 5 (${count} مقيّم)` : 'لا توجد تقييمات بعد'}</Text>
+          <Text style={{ color: t.muted }}>{count ? tr`\u200F${avg.toFixed(1)} من 5 (${count} مقيّم)` : 'لا توجد تقييمات بعد'}</Text>
           <Stars value={mine} onPick={rate} />
         </View>
       ))}
@@ -98,11 +99,11 @@ export default function PlaceDetails() {
           {p.services.map((x) => <Text key={x} style={[s.chip, { color: t.text, borderColor: t.line }]}>{x}</Text>)}
         </View>
       ))}
-      {p.price_from != null && card(KINDS[p.kind].fee, 'pricetag', line(`تبدأ من ${p.price_from} د.أ`))}
+      {p.price_from != null && card(KINDS[p.kind].fee, 'pricetag', line(tr`تبدأ من ${p.price_from} د.أ`))}
       {!!p.hours && card('الدوام', 'time', line(p.hours))}
       {card('الموقع', 'location', (
         <>
-          {line([p.city, p.address].filter(Boolean).join(' • '))}
+          {line([p.city, p.address].filter(Boolean).map((x) => tr(x!)).join(' • '))}
           <Button title="فتح على الخريطة" kind="secondary" onPress={() => open(map)} style={{ alignSelf: 'stretch' }} />
         </>
       ))}

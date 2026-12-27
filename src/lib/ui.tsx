@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { requireOptionalNativeModule } from 'expo';
 import { ComponentProps, ReactNode } from 'react';
-import { ActivityIndicator, Appearance, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Appearance, Platform, Pressable, StyleProp, StyleSheet, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
+import { Text, tr, rtl } from './i18n';
 
 // الفاتح بألوان الهوية، والداكن أسود. التراكوتا للتمييز فقط والنص فوقها فحمي (التباين)
 const light = { bg: '#F9F5EB', card: '#F9F5EB', text: '#2D2D2D', muted: '#636360', primary: '#0F5132', onPrimary: '#F9F5EB', hero: '#0F5132', accent: '#E68A47', onAccent: '#2D2D2D', line: '#DDD0B4', error: '#B3261E' };
@@ -61,7 +62,7 @@ export function Input({ label, icon, right, ...p }: TextInputProps & { label: st
       {!icon && <Text style={{ color: t.text }}>{label}</Text>}
       <View style={[s.field, { backgroundColor: t.card, borderColor: t.line }]}>
         {icon && <Ionicons name={icon} size={20} color={t.primary} />}
-        <TextInput accessibilityLabel={label} placeholder={icon ? label : undefined} placeholderTextColor={t.muted} {...p}
+        <TextInput accessibilityLabel={tr(label)} placeholderTextColor={t.muted} {...p} placeholder={p.placeholder ? tr(p.placeholder) : icon ? tr(label) : undefined}
           style={[s.input, { color: t.text }, p.multiline && { minHeight: 90, textAlignVertical: 'top' }]} />
         {right}
       </View>
@@ -97,7 +98,7 @@ export function Stars({ value, onPick }: { value: number; onPick?: (n: number) =
   return (
     <View style={{ flexDirection: 'row', gap: onPick ? 8 : 2 }}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Pressable key={n} disabled={!onPick} accessibilityRole={onPick ? 'button' : 'image'} accessibilityLabel={`${n} من 5`} onPress={() => onPick?.(n)}>
+        <Pressable key={n} disabled={!onPick} accessibilityRole={onPick ? 'button' : 'image'} accessibilityLabel={tr`${n} من 5`} onPress={() => onPick?.(n)}>
           <Ionicons name={value >= n ? 'star' : value >= n - 0.5 ? 'star-half' : 'star-outline'} size={onPick ? 32 : 15} color="#E8A317" />
         </Pressable>
       ))}
@@ -130,7 +131,7 @@ export const s = StyleSheet.create({
   page: { padding: 20, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   btn: { minHeight: 50, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14 },
-  input: { flex: 1, minWidth: 0, paddingVertical: 12, fontSize: 16, textAlign: Platform.OS === 'web' ? 'right' : undefined },
+  input: { flex: 1, minWidth: 0, paddingVertical: 12, fontSize: 16, textAlign: Platform.OS === 'web' && rtl ? 'right' : undefined },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
 });

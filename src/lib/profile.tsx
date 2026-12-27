@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, tr, rtl } from './i18n';
 import { configured, supabase } from './supabase';
 import { font, Stars, useTheme } from './ui';
 
@@ -19,7 +20,7 @@ export function useProfile(id?: string) {
 
 export const memberSince = (iso: string) => {
   const d = new Date(iso);
-  return `عضو منذ ${d.getMonth() + 1}/${d.getFullYear()}`;
+  return tr`عضو منذ ${d.getMonth() + 1}/${d.getFullYear()}`;
 };
 
 export function Rating({ profile }: { profile: Profile }) {
@@ -27,7 +28,7 @@ export function Rating({ profile }: { profile: Profile }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
       {profile.rating_count ? <Stars value={Number(profile.rating_avg)} /> : null}
-      <Text style={{ color: t.muted, fontSize: 13 }}>{profile.rating_count ? `\u200F${Number(profile.rating_avg).toFixed(1)} (${profile.rating_count} مقيّم)` : 'لا توجد تقييمات بعد'}</Text>
+      <Text style={{ color: t.muted, fontSize: 13 }}>{profile.rating_count ? tr`\u200F${Number(profile.rating_avg).toFixed(1)} (${profile.rating_count} مقيّم)` : 'لا توجد تقييمات بعد'}</Text>
     </View>
   );
 }
@@ -46,7 +47,7 @@ export function Advertiser({ id }: { id: string }) {
         <Rating profile={profile} />
         <Text style={{ color: t.muted, fontSize: 12 }}>{`\u200F${memberSince(profile.created_at)}`}</Text>
       </View>
-      <Ionicons name="chevron-back" size={20} color={t.muted} />
+      <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={20} color={t.muted} />
     </Pressable>
   );
 }

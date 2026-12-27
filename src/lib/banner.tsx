@@ -1,15 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Image, Linking, PanResponder, Pressable, Text, View } from 'react-native';
+import { Image, Linking, PanResponder, Pressable, View } from 'react-native';
+import { Text, tr, rtl } from './i18n';
 import { configured, supabase } from './supabase';
 import { font, Icon, useTheme } from './ui';
 
 type Ad = { id: string; title: string; subtitle: string; image_url: string; link: string; color?: string; icon?: Icon };
 const HOUSE: Ad[] = [
   { id: 'adopt', title: 'منزل جديد لصديق مخلص', subtitle: 'تصفّح للتبني', image_url: '', link: '/pets', color: '#0F5132', icon: 'paw' },
-  { id: 'near', title: 'أقرب عيادة بيطرية', subtitle: 'ابحث حسب موقعك', image_url: '', link: '/places?kind=clinic&near=1', color: '#2F6F62', icon: 'location' },
-  { id: 'add', title: 'لديك حيوان يحتاج منزلاً؟', subtitle: 'أضف إعلانك مجاناً', image_url: '', link: '/pets/new', color: '#8A4B22', icon: 'add-circle' },
+  { id: 'near', title: 'أقرب عيادة بيطرية', subtitle: 'البحث حسب موقعكم', image_url: '', link: '/places?kind=clinic&near=1', color: '#2F6F62', icon: 'location' },
+  { id: 'add', title: 'هل لديكم حيوان يحتاج إلى منزل؟', subtitle: 'إضافة إعلان مجاناً', image_url: '', link: '/pets/new', color: '#8A4B22', icon: 'add-circle' },
 ];
 
 /** شريط الإعلانات: من جدول ads، وإذا فاضي بيعرض إعلانات التطبيق نفسه */
@@ -23,7 +24,7 @@ export function Banner({ loggedIn }: { loggedIn: boolean }) {
   // سحب يمين/يسار. بدون ScrollView عشان اتجاه RTL ما يخرّب التقليب
   const swipe = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy),
-    onPanResponderRelease: (_e, g) => { if (Math.abs(g.dx) > 40) step(g.dx > 0 ? 1 : -1); },
+    onPanResponderRelease: (_e, g) => { if (Math.abs(g.dx) > 40) step(g.dx > 0 === rtl ? 1 : -1); },
   })).current;
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function Banner({ loggedIn }: { loggedIn: boolean }) {
         {!!a.icon && <Ionicons name={a.icon} size={76} color="#ffffff55" />}
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
-        {ads.map((x, i) => <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={`إعلان ${i + 1}`} hitSlop={8} onPress={() => setPage(i)} style={{ width: i === page ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === page ? t.primary : t.line }} />)}
+        {ads.map((x, i) => <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={tr`إعلان ${i + 1}`} hitSlop={8} onPress={() => setPage(i)} style={{ width: i === page ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === page ? t.primary : t.line }} />)}
       </View>
     </View>
   );

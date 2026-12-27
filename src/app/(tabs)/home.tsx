@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, useColorScheme, View } from 'react-native';
+import { Text, tr } from '../../lib/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Drawer } from '../../lib/drawer';
 import { Banner } from '../../lib/banner';
@@ -42,13 +43,13 @@ export default function Home() {
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="القائمة" onPress={() => setMenu(true)} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr("القائمة")} onPress={() => setMenu(true)} hitSlop={8}>
             <Ionicons name="menu" size={32} color={t.primary} />
           </Pressable>
           <Image source={dark ? require('../../../assets/mark-on-dark.png') : require('../../../assets/mark.png')} resizeMode="contain" style={{ width: 38, height: 40 }} accessibilityLabel="PawJo" />
           <View style={{ flexDirection: 'row', gap: 16 }}>
             {actions.map((x) => (
-              <Pressable key={x.url} accessibilityRole="button" accessibilityLabel={x.badge ? `${x.label}، ${x.badge} جديد` : x.label} onPress={() => router.push(x.url)} hitSlop={8}>
+              <Pressable key={x.url} accessibilityRole="button" accessibilityLabel={tr(x.badge ? tr`${x.label}، ${x.badge} جديد` : x.label)} onPress={() => router.push(x.url)} hitSlop={8}>
                 <Ionicons name={x.icon} size={27} color={t.primary} />
                 {!!x.badge && <Text style={{ position: 'absolute', top: -6, right: -8, minWidth: 18, textAlign: 'center', backgroundColor: '#D93A2B', color: '#fff', fontSize: 11, borderRadius: 9, overflow: 'hidden', paddingHorizontal: 4 }}>{x.badge}</Text>}
               </Pressable>

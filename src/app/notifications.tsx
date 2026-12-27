@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, tr } from '../lib/i18n';
 import { usePets } from '../lib/data';
 import { useMessages } from '../lib/messages';
 import { Icon, Message, s, useTheme } from '../lib/ui';
@@ -12,8 +13,8 @@ export default function Notifications() {
   const { pets } = usePets();
   const items: { id: string; icon: Icon; text: string; url: string }[] = [
     ...messages.filter((m) => m.recipient === me && !m.read_at).reverse()
-      .map((m) => ({ id: m.id, icon: 'chatbubble' as Icon, text: `رسالة من ${m.sender_name || 'مستخدم'}: ${m.body || 'مرفق'}`, url: `/chat/${m.pet_id}?with=${m.sender}` })),
-    ...(me ? pets ?? [] : []).filter((p) => p.owner === me).map((p) => ({ id: p.id, icon: 'paw' as Icon, text: `إعلانك «${p.name}»: ${STATUS[p.status]}`, url: `/pets/${p.id}` })),
+      .map((m) => ({ id: m.id, icon: 'chatbubble' as Icon, text: tr`رسالة من ${m.sender_name || tr('مستخدم')}: ${m.body || tr('مرفق')}`, url: `/chat/${m.pet_id}?with=${m.sender}` })),
+    ...(me ? pets ?? [] : []).filter((p) => p.owner === me).map((p) => ({ id: p.id, icon: 'paw' as Icon, text: tr`إعلانك «${p.name}»: ${tr(STATUS[p.status])}`, url: `/pets/${p.id}` })),
   ];
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>

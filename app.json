@@ -48,13 +48,6 @@
         }
       ],
       [
-        "expo-localization",
-        {
-          "supportsRTL": true,
-          "forcesRTL": true
-        }
-      ],
-      [
         "expo-location",
         {
           "locationWhenInUsePermission": "PawJo يستخدم موقعك ليعرض أقرب العيادات والمحلات."
