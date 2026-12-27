@@ -38,9 +38,13 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/mark.png",
           "imageWidth": 180,
-          "backgroundColor": "#F9F5EB"
+          "backgroundColor": "#F9F5EB",
+          "dark": {
+            "image": "./assets/mark-on-dark.png",
+            "backgroundColor": "#000000"
+          }
         }
       ],
       [

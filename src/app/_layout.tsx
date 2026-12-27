@@ -2,7 +2,6 @@ import { BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold, useFonts } from '@e
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import { PawScreen } from '../lib/brand';
 import { useSingleDevice } from '../lib/device';
@@ -10,7 +9,8 @@ import { Intro } from '../lib/splash';
 import { MessagesProvider } from '../lib/messages';
 import { font, useTheme } from '../lib/ui';
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync(); // بتخفيها <Intro /> لما يجهز الشعار
+SplashScreen.setOptions({ duration: 200 });
 if (Platform.OS === 'web') document.documentElement.dir = 'rtl';
 else if (!I18nManager.isRTL) I18nManager.forceRTL(true); // في Expo Go بدها إعادة تشغيل مرة وحدة
 
@@ -18,7 +18,6 @@ export default function Layout() {
   const t = useTheme();
   const [loaded, error] = useFonts({ BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold });
   useSingleDevice();
-  useEffect(() => { if (loaded || error) SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (
     <MessagesProvider>

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { requireOptionalNativeModule } from 'expo';
 import { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Appearance, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View, ViewStyle } from 'react-native';
 
@@ -29,7 +30,10 @@ export const CITIES = ['عمّان', 'الزرقاء', 'إربد', 'العقبة
 export const TYPES = ['قط', 'كلب', 'أرنب', 'طير', 'سلحفاة', 'سمك', 'هامستر', 'خيل', 'غير ذلك'];
 
 export type ThemeMode = 'system' | 'light' | 'dark';
+// بيحفظ الوضع عند أندرويد (12+) حتى شاشة الفتح تتبع اختيار المستخدم
+const nightMode = requireOptionalNativeModule<{ set(mode: ThemeMode): void }>('NightMode');
 function apply(mode: ThemeMode) {
+  nightMode?.set(mode);
   if (Platform.OS !== 'web') Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
 }
 export function setThemeMode(mode: ThemeMode) { apply(mode); AsyncStorage.setItem('theme', mode); }
